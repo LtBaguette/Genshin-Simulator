@@ -1,0 +1,106 @@
+# Numbers here are the ones shown in the game: ATK% 46.6 is written 46.6.
+# See README.md for every setting.
+name = "Varka C2R1, Durin C1, Prune C6, Nicole C0"
+
+rotation = [
+    "durin E E Q",
+    "prune E Q W30",                # W30 waits 0.5 s so Prune catches her own particles
+    "nicole E",
+    "varka E N5 E N C! N4 E N",     # C! is the empowered Charged Attack, Azure Devour
+]
+
+[fight]
+duration = 200          # seconds. Long enough to average about 10 rotations
+enemy_level = 100
+enemy_res = 10          # percent, or per element: { pyro = 10, anemo = 40, other = 10 }
+
+# --- Varka ---------------------------------------------------------------------------------
+[characters.varka]
+level = 90
+constellation = 2
+talents = [10, 10, 10]  # normal, skill, burst, WITHOUT the +3 from constellations
+weapon = { name = "gestofthemightywolf", level = 90, refinement = 1 }
+
+[characters.varka.artifacts]
+standard = "kqms"       # typical good artifacts. Replace with real pieces: see README.md
+sets = { adaycarvedfromrisingwinds = 4 }
+sands = "atk%"
+goblet = "pyro%"
+circlet = "cd"          # weapon and set already give a lot of CRIT Rate
+rolls = { cr = 10, cd = 8, "atk%" = 2 }
+
+# --- Durin ---------------------------------------------------------------------------------
+[characters.durin]
+level = 90
+constellation = 1
+talents = [10, 10, 10]
+weapon = { name = "wolffang", level = 90, refinement = 1 }
+
+[characters.durin.artifacts]
+standard = "kqms"
+sets = { noblesseoblige = 4 }   # Nicole doesn't burst, so Durin carries this buff
+sands = "atk%"
+goblet = "pyro%"
+circlet = "cd"
+rolls = { cr = 8, cd = 4, "atk%" = 4, er = 4 }
+
+# --- Prune ---------------------------------------------------------------------------------
+[characters.prune]
+level = 90
+constellation = 6
+talents = [10, 10, 10]
+weapon = { name = "skywardatlas", level = 90, refinement = 1 }
+
+[characters.prune.artifacts]
+standard = "kqms"
+sets = { viridescentvenerer = 4 }
+sands = "er"            # her burst has to be ready every rotation
+goblet = "atk%"
+circlet = "atk%"
+rolls = { er = 4, "atk%" = 6, cr = 10 }
+
+# --- Nicole --------------------------------------------------------------------------------
+[characters.nicole]
+level = 90
+constellation = 0
+talents = [10, 10, 10]
+weapon = { name = "thrillingtalesofdragonslayers", level = 90, refinement = 5 }
+
+[characters.nicole.artifacts]
+standard = "kqms"
+sets = { celestialgift = 4 }          # +40% Pyro and Anemo DMG for the team from her Skill
+sands = "atk%"
+goblet = "atk%"
+circlet = "atk%"
+rolls = { cr = 10, cd = 6, "atk%" = 4 }
+
+# --- Variants: changes to try. Compare them all with --compare -------------------------------
+[variants."Strong artifacts, +8 useful rolls each"]
+characters.varka.extra_stats = { cd = 53 }
+characters.durin.extra_stats = { cd = 53 }
+characters.prune.extra_stats = { "atk%" = 39.7 }
+characters.nicole.extra_stats = { "atk%" = 39.7 }
+
+[variants."Varka opens with N1C"]
+rotation = ["durin E E Q", "prune E Q W30", "nicole E", "varka E N C! N4 E N4 E N"]
+
+[variants."Nicole bursts too"]
+rotation = ["durin E E Q", "prune E Q W30", "nicole E Q", "varka E N5 E N C! N4 E N"]
+characters.nicole.artifacts.sands = "er"
+characters.nicole.artifacts.rolls = { er = 5, "atk%" = 6, cr = 9 }
+
+[variants."Prune uses E twice"]
+rotation = ["durin E E Q", "prune E E Q W30", "nicole E", "varka E N5 E N C! N4 E N"]
+
+[variants."Varka uses E whenever ready"]
+rotation = ["durin E E Q", "prune E Q W30", "nicole E", "varka E", "varka while sturm: E | N"]
+
+[variants."Nicole on Noblesse, Durin on A Day Carved"]
+rotation = ["durin E E Q", "prune E Q W30", "nicole E Q", "varka E N5 E N C! N4 E N"]
+characters.durin.artifacts.sets = { adaycarvedfromrisingwinds = 4 }
+characters.nicole.artifacts.sets = { noblesseoblige = 4 }
+characters.nicole.artifacts.sands = "er"
+characters.nicole.artifacts.rolls = { er = 6, "atk%" = 6, cr = 8 }
+
+[variants."Varka talents 6/9/6"]
+characters.varka.talents = [6, 9, 6]
