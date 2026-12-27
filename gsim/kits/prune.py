@@ -16,6 +16,7 @@ class Prune(Character):
     name, element, weapon_type = "prune", "anemo", "catalyst"
     energy_cost, normal_hits = 70, 3
     implemented_constellations = 6
+    first_attack_delay = 9
     skill_constellation, burst_constellation = 5, 3
     hexerei = True
 

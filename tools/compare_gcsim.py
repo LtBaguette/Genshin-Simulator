@@ -14,13 +14,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from gsim.build import load_team                    # noqa: E402
 from gsim.report import simulate                    # noqa: E402
 
-ACTIONS = {"N": "attack", "C": "charge", "C!": "charge", "E": "skill", "Q": "burst"}
+ACTIONS = {"N": "attack", "C": "charge", "C!": "charge", "E": "skill", "Eh": "skill[hold=1]", "Q": "burst",
+           "D": "dash"}
 STATUSES = {("varka", "sturm"): "sturm-und-drang"}
 
 
 def ready(name, kind):
     # Varka's empowered Charged Attack spends the same charges as his Skill.
-    return f".{name}.{'skill' if kind == 'C!' else ACTIONS[kind]}.ready"
+    return f".{name}.{'skill' if kind == 'C!' else ACTIONS[kind].partition("[")[0]}.ready"
 
 
 def group_lines(name, actions):
@@ -39,7 +40,7 @@ def export(team, iterations):
     out.append(f"options iteration={iterations} duration={fight.duration / 60:g} "
                f"swap_delay={fight.swap_delay};")
     for b in team.builds:
-        out.append(f"{b.name} char lvl={b.level}/90 cons={b.constellation} "
+        out.append(f"{b.name} char lvl={b.level}/{max(b.level, 90)} cons={b.constellation} "
                    f"talent={','.join(map(str, b.talents))};")
         out.append(f'{b.name} add weapon="{b.weapon}" refine={b.refinement} lvl={b.weapon_level}/90;')
         out += [f'{b.name} add set="{s}" count={n};' for s, n in b.sets.items()]
@@ -83,9 +84,11 @@ def main():
     team = load_team(options.team, options.variant)
     data = run_gcsim(options.gcsim, export(team, 1000))
     ours, stats = simulate(team, options.runs, whole_rotations=False), data["statistics"]
-    names = [c["name"] for c in data["character_details"]]
+    names = [b.name for b in team.builds]
     theirs = {n: s.get("mean", 0) for n, s in zip(names, stats["character_dps"])}
 
+    if team.buffs:
+        print("Note: gcsim gets no [[buffs]] from the team file, so the gap includes them.")
     print(f"{'':12}{'gsim':>10}{'gcsim':>10}{'gap':>8}")
     rows = [(n, v, theirs[n]) for n, v in ours.by_character().items()]
     for name, a, b in rows + [("team", ours.mean, stats["dps"]["mean"])]:

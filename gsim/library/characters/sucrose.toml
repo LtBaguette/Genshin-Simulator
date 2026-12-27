@@ -1,0 +1,108 @@
+# Sucrose
+constellations = 6
+hexerei = true
+notes = "C4 takes the average of 4 s off her Skill. In the game it is random, 1 to 7 s."
+normal = [
+    { hits = [{ at = 17, talent = 1 }], cancels = { N = 17, C = 20, D = 17, swap = 17, E = 17, Q = 17, other = 28 } },
+    { hits = [{ at = 18, talent = 2 }], cancels = { N = 26, C = 18, D = 18, swap = 18, E = 18, Q = 18, other = 38 } },
+    { hits = [{ at = 28, talent = 3 }], cancels = { N = 33, C = 28, D = 28, swap = 28, E = 28, Q = 28, other = 46 } },
+    { hits = [{ at = 28, talent = 4 }], cancels = { N = 51, C = 54, D = 28, swap = 28, E = 28, Q = 28, other = 65 } },
+]
+
+[charge]
+windup = 15                      # skipped when it follows another attack
+hits = [{ at = 54, talent = 5 }]
+cancels = { N = 69, C = 66, E = 60, Q = 61, D = 54, swap = 54, other = 71 }
+
+[skill]
+extra_charge_at = 1             # C1 gives a second charge
+cooldown = 15
+cooldown_from = 9
+hits = [{ name = "Astable Anemohypostasis", at = 42, snapshot = 0, talent = 1, particles = 4, particle_wait = 0.4 }]
+cancels = { N = 57, C = 56, E = 56, Q = 57, D = 42, swap = 56, other = 68 }
+
+[burst]
+cooldown = 20
+cooldown_from = 18
+drain = 21
+cancels = { N = 49, C = 48, E = 48, D = 47, swap = 47, other = 65 }
+
+# The burst hits with Anemo, and with an element it absorbed from the target.
+[[effects]]
+name = "Forbidden Creation"
+when = "Q"
+before_c = 2
+absorb = "136f"
+snapshot = "0f"
+delay = "137f"
+every = "113f"
+times = 3
+hits = [{ talent = 1 }, { name = "Forbidden Creation (absorbed)", talent = 2, element = "absorbed" }]
+
+[[effects]]
+name = "Forbidden Creation"
+when = "Q"
+c = 2
+absorb = "136f"
+snapshot = "0f"
+delay = "137f"
+every = "113f"
+times = 4
+hits = [{ talent = 1 }, { name = "Forbidden Creation (absorbed)", talent = 2, element = "absorbed" }]
+
+[[effects]]
+name = "Catalyst Conversion"
+when = ["swirl", "stellar-swirl"]
+to = "reacted element"
+stats = { em = 50 }
+seconds = 8
+
+[[effects]]
+name = "Mollis Favonius"
+when = ["skill hit", "burst hit"]
+to = "others"
+stats = { em = 0.2 }
+of = "em"
+seconds = 8
+
+[[effects]]
+name = "Chaotic Entropy (C6)"
+c = 6
+when = "absorb"
+to = "team"
+stats = { "absorbed%" = 20 }
+seconds = 10
+
+[[effects]]
+name = "Chaotic Entropy (C6, Hexerei)"
+c = 6
+when = "absorb"
+to = "hexerei"
+stats = { "absorbed%" = 8.5714 }
+seconds = 10
+
+[[effects]]
+name = "Hexerei: Skill"
+when = "E"
+to = "team"
+while = "hexerei"
+only = ["normal", "charge", "plunge", "skill", "burst"]
+stats = { "dmg%" = 5.71428 }
+seconds = 15
+
+[[effects]]
+name = "Hexerei: Burst"
+when = "Q"
+to = "hexerei"
+while = "hexerei"
+only = ["normal", "charge", "plunge", "skill", "burst"]
+stats = { "dmg%" = 7.14285 }
+seconds = 20
+
+# The game takes a random 1 to 7 seconds off. This is the average.
+[[effects]]
+name = "Alchemania (C4)"
+c = 4
+when = ["normal hit", "charge hit"]
+needs = 7
+reduce_cooldown = 4

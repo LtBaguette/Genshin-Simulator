@@ -1,0 +1,284 @@
+# Weapon effects. Base ATK and the weapon's own stat are filled in automatically.
+# "{0}" is the first number in the game's description at the weapon's refinement, "{1}" the second.
+
+[favoniussword]
+effects = [{ name = "Windfall", when = "hit", while = "on field", crits_only = true, chance = "{0}", cooldown = "{1}", particles = 3, particle_element = "clear" }]
+[favoniusgreatsword]
+like = "favoniussword"
+[favoniuslance]
+like = "favoniussword"
+[favoniuswarbow]
+like = "favoniussword"
+[favoniuscodex]
+like = "favoniussword"
+
+[thecatch]
+effects = [{ name = "Shanty", only = "burst", stats = { "dmg%" = "{0}", cr = "{1}" } }]
+[thestringless]
+effects = [{ name = "Arrowless Song", only = ["skill", "burst"], stats = { "dmg%" = "{0}" } }]
+[theblacksword]
+effects = [{ name = "Justice", only = ["normal", "charge"], stats = { "dmg%" = "{0}" } }]
+[whitetassel]
+effects = [{ name = "Sharp", only = "normal", stats = { "dmg%" = "{0}" } }]
+
+[dragonsbane]
+effects = [
+    { name = "Bane of Flame and Water", while = "enemy hydro", stats = { "dmg%" = "{0}" } },
+    { name = "Bane of Flame and Water (Pyro)", while = ["enemy pyro", "not enemy hydro"], stats = { "dmg%" = "{0}" } },
+]
+[magicguide]
+effects = [
+    { name = "Bane of Storm and Tide", while = "enemy hydro", stats = { "dmg%" = "{0}" } },
+    { name = "Bane of Storm and Tide (Electro)", while = ["enemy electro", "not enemy hydro"], stats = { "dmg%" = "{0}" } },
+]
+
+[ironsting]
+effects = [{ name = "Infusion Stinger", when = "elemental hit", cooldown = 1, stacks = 2, seconds = 6, stats = { "dmg%" = "{0}" } }]
+
+[primordialjadewingedspear]
+effects = [{ name = "Eagle Spear of Justice", when = "hit", cooldown = 0.3, stacks = 7, seconds = 6, stats = { "atk%" = "{0}" }, at_max = { "dmg%" = "{1}" } }]
+
+[skywardblade]
+effects = [
+    { name = "Sky-Piercing Fang", stats = { cr = "{0}" } },
+    { name = "Skypiercing Might", when = "Q", seconds = 12, stats = { speed = "{2}" } },
+    { name = "Skypiercing Might hit", when = ["normal hit", "charge hit"], while = "Skypiercing Might", hits = [{ element = "physical", percent = "{3}" }] },
+]
+
+[elegyfortheend]
+effects = [
+    { name = "The Parting Refrain", stats = { em = "{0}" } },
+    { name = "Farewell Song", when = ["skill hit", "burst hit"], cooldown = 0.2, needs = 4, rest = 20, seconds = 12, to = "team", stats = { em = "{1}", "atk%" = "{2}" } },
+]
+
+# Made for Stellar reactions
+[whitelakefrostfeather]
+effects = [
+    { name = "Lake-Hued Lament", when = "skill hit", cooldown = 0.1, stacks = 3, separate = true, seconds = 8, stats = { "atk%" = "{0}" } },
+    { name = "Lake-Hued Lament CRIT DMG", while = "Lake-Hued Lament at max", only = ["stellar-conduct", "stellar-swirl"], stats = { cd = "{1}" } },
+    { name = "Lake-Hued Lament energy", when = ["stellar-conduct", "stellar-swirl", "stellar hit"], while = "Lake-Hued Lament at max", cooldown = 3.5, energy = "{2}" },
+]
+[bladeofatonement]
+effects = [
+    { name = "Atonement EM", when = "reaction", seconds = 12, stats = { em = "{0}" } },
+    { name = "Atonement ATK", when = ["stellar-conduct", "stellar-swirl"], seconds = 12, stats = { "atk%" = "{1}" } },
+]
+
+# --- ATK, CRIT and DMG buffs ---------------------------------------------------------------
+[festeringdesire]
+effects = [{ name = "Undying Admiration", only = "skill", stats = { "dmg%" = "{0}", cr = "{1}" } }]
+[rust]
+effects = [
+    { name = "Rapid Firing", only = "normal", stats = { "dmg%" = "{0}" } },
+    { name = "Rapid Firing (Charged)", only = "charge", stats = { "dmg%" = -10 } },
+]
+[lionsroar]
+effects = [
+    { name = "Bane of Fire and Thunder", while = "enemy pyro", stats = { "dmg%" = "{0}" } },
+    { name = "Bane of Fire and Thunder (Electro)", while = ["enemy electro", "not enemy pyro"], stats = { "dmg%" = "{0}" } },
+]
+[rainslasher]
+effects = [
+    { name = "Bane of Storm and Tide", while = "enemy hydro", stats = { "dmg%" = "{0}" } },
+    { name = "Bane of Storm and Tide (Electro)", while = ["enemy electro", "not enemy hydro"], stats = { "dmg%" = "{0}" } },
+]
+[coolsteel]
+effects = [
+    { name = "Bane of Water and Ice", while = "enemy hydro", stats = { "dmg%" = "{0}" } },
+    { name = "Bane of Water and Ice (Cryo)", while = ["enemy cryo", "not enemy hydro"], stats = { "dmg%" = "{0}" } },
+]
+[harbingerofdawn]                       # HP is taken to be above 90%
+effects = [{ name = "Vigorous", stats = { cr = "{0}" } }]
+[slingshot]                             # the target is taken to be close by
+effects = [{ name = "Slingshot", only = ["normal", "charge"], stats = { "dmg%" = "{0}" } }]
+[deathmatch]                            # one enemy
+effects = [{ name = "Gladiator", stats = { "atk%" = "{2}" } }]
+[serpentspine]                          # all 5 stacks, taking no damage
+effects = [{ name = "Wavesplitter", stats = { "dmg%" = [30, 35, 40, 45, 50] } }]
+[thebell]
+effects = [{ name = "Rebellious Guardian", while = "shielded", stats = { "dmg%" = "{2}" } }]
+[blackclifflongsword]                   # needs defeated enemies, so it does nothing against one that lives
+effects = []
+[blackcliffpole]
+like = "blackclifflongsword"
+[blackcliffslasher]
+like = "blackclifflongsword"
+[blackcliffagate]
+like = "blackclifflongsword"
+[blackcliffwarbow]
+like = "blackclifflongsword"
+[prototyperancour]
+effects = [{ name = "Smashed Stone", when = ["normal hit", "charge hit"], cooldown = 0.3, stacks = 4, seconds = 6, stats = { "atk%" = "{0}", "def%" = "{0}" } }]
+[prototypestarglitter]
+effects = [{ name = "Magic Affinity", when = "E", stacks = 2, seconds = 12, only = ["normal", "charge"], stats = { "dmg%" = "{0}" } }]
+[prototypearchaic]
+effects = [{ name = "Crush", when = ["normal hit", "charge hit"], chance = 50, cooldown = 15, hits = [{ element = "physical", percent = "{0}", gauge = 0 }] }]
+[prototypeamber]
+effects = [{ name = "Gilding", when = "Q", delay = 2, every = 2, times = 3, energy = "{0}" }]
+[prototypecrescent]                     # every Charged Attack is taken to hit a weak point
+effects = [{ name = "Unreturning", when = "charge hit", seconds = 10, stats = { "atk%" = "{0}" } }]
+[solarpearl]
+effects = [
+    { name = "Solar Shine", when = "normal hit", seconds = 6, only = ["skill", "burst"], stats = { "dmg%" = "{0}" } },
+    { name = "Solar Shine (Normal)", when = ["skill hit", "burst hit"], seconds = 6, only = "normal", stats = { "dmg%" = "{1}" } },
+]
+[mitternachtswaltz]
+effects = [
+    { name = "Evernight Duet", when = "normal hit", seconds = 5, only = "skill", stats = { "dmg%" = "{0}" } },
+    { name = "Evernight Duet (Normal)", when = "skill hit", seconds = 5, only = "normal", stats = { "dmg%" = "{1}" } },
+]
+[mappamare]
+effects = [{ name = "Infusion Scroll", when = "reaction", stacks = 2, seconds = 10, stats = { "all elements%" = "{0}" } }]
+[wineandsong]
+effects = [{ name = "Ever-Changing", when = "D", seconds = 5, stats = { "atk%" = "{1}" } }]
+[theflute]
+effects = [{ name = "Chord", when = ["normal hit", "charge hit"], cooldown = 0.5, needs = 5, hits = [{ element = "physical", percent = "{0}", gauge = 0 }] }]
+[hamayumi]
+effects = [
+    { name = "Full Draw", only = "normal", stats = { "dmg%" = "{0}" } },
+    { name = "Full Draw (Charged)", only = "charge", stats = { "dmg%" = "{1}" } },
+    { name = "Full Draw (full Energy)", while = "energy full", only = "normal", stats = { "dmg%" = "{0}" } },
+    { name = "Full Draw (Charged, full Energy)", while = "energy full", only = "charge", stats = { "dmg%" = "{1}" } },
+]
+[wavebreakersfin]
+effects = [{ name = "Watatsumi Wavewalker", only = "burst", stats = { "dmg%" = "{0}" }, of = "team energy cost", up_to = "{1}" }]
+[mouunsmoon]
+like = "wavebreakersfin"
+[akuoumaru]
+like = "wavebreakersfin"
+
+# --- Energy and cooldowns ---------------------------------------------------------------------
+[kitaincrossspear]
+effects = [
+    { name = "Samurai Conduct", only = "skill", stats = { "dmg%" = "{0}" } },
+    { name = "Samurai Conduct (cost)", when = "skill hit", cooldown = 10, energy = -3 },
+    { name = "Samurai Conduct (Energy)", when = "skill hit", cooldown = 10, delay = 2, every = 2, times = 3, energy = "{1}" },
+]
+[katsuragikirinagamasa]
+like = "kitaincrossspear"
+[sacrificialsword]
+effects = [{ name = "Composed", when = "skill hit", while = ["on field", "not skill ready"], chance = "{0}", cooldown = "{1}", reset_skill = true }]
+[sacrificialgreatsword]
+like = "sacrificialsword"
+[sacrificialfragments]
+like = "sacrificialsword"
+[sacrificialbow]
+like = "sacrificialsword"
+
+# --- Elemental Mastery ------------------------------------------------------------------------
+[moonpiercer]
+effects = [{ name = "Stillwood Moonshadow", when = ["burning", "quicken", "aggravate", "spread", "bloom", "lunar-bloom", "hyperbloom", "burgeon"], cooldown = 20, seconds = 12, stats = { "atk%" = "{0}" } }]
+[sapwoodblade]
+effects = [{ name = "Forest Sanctuary", when = ["burning", "quicken", "aggravate", "spread", "bloom", "lunar-bloom", "hyperbloom", "burgeon"], cooldown = 20, seconds = 12, stats = { em = "{0}" } }]
+[forestregalia]
+like = "sapwoodblade"
+[fruitoffulfillment]
+effects = [{ name = "Full Circle", when = "reaction", cooldown = 0.3, stacks = 5, seconds = 6, stats = { em = "{0}", "atk%" = -5 } }]
+[wanderingevenstar]
+effects = [
+    { name = "Wildling Nightstar", stats = { atk = "{0}" }, of = "em", per = 100 },
+    { name = "Wildling Nightstar (team)", to = "others", stats = { atk = "{0}" }, of = "em", per = 333.3333 },
+]
+[makhairaaquamarine]
+like = "wanderingevenstar"
+[xiphosmoonlight]
+effects = [
+    { name = "Jinni's Whisper", stats = { er = "{0}" }, of = "em" },
+    { name = "Jinni's Whisper (team)", to = "others", stats = { er = "{0}" }, of = "em", per = 3.333333 },
+]
+[blackmarrowlantern]                    # without Moonsign: Ascendant Gleam
+effects = [{ name = "Bloom", stats = { "bloom%" = "{0}", "lunar-bloom%" = "{1}" } }]
+
+# --- 5-star weapons -----------------------------------------------------------------------------
+[staffofhoma]                           # HP is taken to be above 50%
+effects = [
+    { name = "Reckless Cinnabar", stats = { "hp%" = "{0}" } },
+    { name = "Reckless Cinnabar ATK", stats = { atk = "{1}" }, of = "hp", per = 100 },
+]
+[primordialjadecutter]
+like = "staffofhoma"
+[engulfinglightning]
+effects = [
+    { name = "Timeless Dream", stats = { "atk%" = "{0}" }, of = "er", over = 100, per = 100, up_to = "{1}" },
+    { name = "Timeless Dream ER", when = "Q", seconds = 12, stats = { er = "{2}" } },
+]
+[staffofthescarletsands]
+effects = [
+    { name = "Heat Haze at Horizon's End", stats = { atk = "{0}" }, of = "em", per = 100 },
+    { name = "Dream of the Scarlet Sands", when = "skill hit", seconds = 10, stacks = 3, stats = { atk = "{1}" }, of = "em", per = 100 },
+]
+[skywardspine]
+effects = [
+    { name = "Black Wing", stats = { cr = "{0}", speed = "{1}" } },
+    { name = "Black Wing blade", when = ["normal hit", "charge hit"], chance = "{2}", cooldown = 2, hits = [{ element = "physical", percent = "{3}", gauge = 0 }] },
+]
+[skywardharp]
+effects = [
+    { name = "Echoing Ballad", stats = { cd = "{0}" } },
+    { name = "Echoing Ballad hit", when = "hit", chance = "{1}", cooldown = "{2}", hits = [{ element = "physical", percent = 125, gauge = 0 }] },
+]
+[aquilafavonia]                         # the counterattack needs you to take damage
+effects = [{ name = "Falcon's Defiance", stats = { "atk%" = "{0}" } }]
+[wolfsgravestone]                       # the team buff needs an enemy below 30% HP
+effects = [{ name = "Wolfish Tracker", stats = { "atk%" = "{0}" } }]
+[freedomsworn]
+effects = [
+    { name = "Revolutionary Chorale", stats = { "dmg%" = "{0}" } },
+    { name = "Song of Resistance ATK", when = "reaction", cooldown = 0.5, needs = 2, rest = 20, seconds = 12, to = "team", stats = { "atk%" = "{2}" } },
+    { name = "Song of Resistance DMG", when = "reaction", cooldown = 0.5, needs = 2, rest = 20, seconds = 12, to = "team", only = ["normal", "charge", "plunge"], stats = { "dmg%" = "{1}" } },
+]
+[songofbrokenpines]
+effects = [
+    { name = "Rebel's Banner-Hymn", stats = { "atk%" = "{0}" } },
+    { name = "Banner-Hymn", when = ["normal hit", "charge hit"], cooldown = 0.3, needs = 4, rest = 20, seconds = 12, to = "team", stats = { speed = "{1}", "atk%" = "{2}" } },
+]
+[redhornstonethresher]
+effects = [
+    { name = "Gokadaiou Otogibanashi", stats = { "def%" = "{0}" } },
+    { name = "Gokadaiou Otogibanashi DMG", only = ["normal", "charge"], stats = { "flat dmg" = "{1}" }, of = "def", per = 100 },
+]
+[aquasimulacra]
+effects = [{ name = "The Cleansing Form", stats = { "hp%" = "{0}", "dmg%" = "{1}" } }]
+[lightoffoliarincision]
+effects = [
+    { name = "Whitemoon Bristle", stats = { cr = "{0}" } },
+    { name = "Foliar Incision", when = "normal hit", elements = ["pyro", "hydro", "electro", "cryo", "anemo", "geo", "dendro"], cooldown = 12, seconds = 12, status = "Foliar Incision" },
+    { name = "Foliar Incision DMG", while = "Foliar Incision", only = ["normal", "skill"], stats = { "flat dmg" = "{1}" }, of = "em", per = 100 },
+]
+[hunterspath]
+effects = [
+    { name = "At the End of the Beast-Paths", stats = { "all elements%" = "{0}" } },
+    { name = "Tireless Hunt", when = "charge hit", cooldown = 12, seconds = 10, status = "Tireless Hunt" },
+    { name = "Tireless Hunt DMG", while = "Tireless Hunt", only = "charge", stats = { "flat dmg" = "{1}" }, of = "em", per = 100 },
+]
+[everlastingmoonglow]
+effects = [
+    { name = "Byakuya Kougetsu", stats = { "healing%" = "{0}" } },
+    { name = "Byakuya Kougetsu DMG", only = "normal", stats = { "flat dmg" = "{1}" }, of = "hp", per = 100 },
+    { name = "Moonglow", when = "Q", seconds = 12, status = "Moonglow" },
+    { name = "Moonglow Energy", when = "normal hit", while = "Moonglow", cooldown = 0.1, energy = 0.6 },
+]
+[keyofkhajnisut]
+effects = [
+    { name = "Sunken Song of the Sands", stats = { "hp%" = "{0}" } },
+    { name = "Grand Hymn", when = "skill hit", cooldown = 0.3, stacks = 3, seconds = 20, stats = { em = "{1}" }, of = "hp", per = 100 },
+    { name = "Grand Hymn (team)", when = "skill hit", while = "Grand Hymn at max", seconds = 20, to = "team", stats = { em = "{2}" }, of = "hp", per = 100 },
+]
+[athousandfloatingdreams]
+effects = [
+    { name = "A Thousand Nights' Dawnsong", stats = { em = "{0}" }, of = "same element" },
+    { name = "A Thousand Nights' Dawnsong DMG", stats = { "own element%" = "{1}" }, of = "other elements" },
+    { name = "A Thousand Nights' Dawnsong (team)", to = "others", stats = { em = "{2}" } },
+]
+[kagurasverity]
+effects = [
+    { name = "Kagura Dance", when = "E", stacks = 3, seconds = 24, stats = { "stellar-conduct%" = "{1}" }, at_max = { "all elements%" = "{2}" } },
+    { name = "Kagura Dance (Skill)", when = "E", stacks = 3, seconds = 24, only = "skill", stats = { "dmg%" = "{0}" } },
+]
+[lostprayertothesacredwinds]
+effects = [{ name = "Boundless Blessing", when = ["start", "swap in"], on_field = true, delay = 4, every = 4, times = 4, stacks = 4, stats = { "all elements%" = "{0}" } }]
+[memoryofdust]
+effects = [
+    { name = "Golden Majesty", when = "hit", cooldown = 0.3, stacks = 5, seconds = 8, stats = { "atk%" = "{1}" } },
+    { name = "Golden Majesty (shielded)", when = "hit", while = "shielded", cooldown = 0.3, stacks = 5, seconds = 8, stats = { "atk%" = "{1}" } },
+]

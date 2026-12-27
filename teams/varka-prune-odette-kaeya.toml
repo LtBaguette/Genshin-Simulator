@@ -1,0 +1,71 @@
+# A Stellar Swirl team. Odette turns every Cryo Swirl into Stellar Swirl.
+# Guides recommend Cryo Traveler or Escoffier over Kaeya, who stands in until they are added.
+name = "Varka C2R1, Prune C6, Odette C0, Kaeya C6"
+
+rotation = [
+    "kaeya E Q",
+    "prune E Q W30",
+    "odette E E",
+    "varka E N5 E N C! N4 E N",
+]
+
+[fight]
+duration = 200
+enemy_level = 100
+enemy_res = 10
+
+[characters.varka]
+level = 90
+constellation = 2
+talents = [10, 10, 10]
+weapon = { name = "gestofthemightywolf", refinement = 1 }
+
+[characters.varka.artifacts]
+standard = "kqms"
+sets = { adaycarvedfromrisingwinds = 4 }
+sands = "atk%"
+goblet = "cryo%"
+circlet = "cd"
+rolls = { cr = 10, cd = 8, "atk%" = 2 }
+
+[characters.prune]
+level = 90
+constellation = 6
+talents = [10, 10, 10]
+weapon = { name = "skywardatlas", refinement = 1 }
+
+[characters.prune.artifacts]
+standard = "kqms"
+sets = { viridescentvenerer = 4 }
+sands = "er"
+goblet = "atk%"
+circlet = "atk%"
+rolls = { er = 4, "atk%" = 6, cr = 10 }
+
+[characters.odette]
+level = 90
+constellation = 0
+talents = [1, 10, 10]
+weapon = { name = "whitelakefrostfeather", refinement = 1 }
+
+[characters.odette.artifacts]
+standard = "kqms"
+sets = { scarletproof = 4 }
+sands = "atk%"
+goblet = "atk%"
+circlet = "cr"
+rolls = { cr = 8, cd = 6, "atk%" = 6 }
+
+[characters.kaeya]
+level = 90
+constellation = 6
+talents = [1, 9, 9]
+weapon = { name = "favoniussword", refinement = 5 }
+
+[characters.kaeya.artifacts]
+standard = "kqms"
+sets = { noblesseoblige = 4 }
+sands = "atk%"
+goblet = "cryo%"
+circlet = "cr"
+rolls = { cr = 8, cd = 4, er = 8 }

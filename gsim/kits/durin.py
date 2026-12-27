@@ -18,6 +18,7 @@ class Durin(Character):
     name, element, weapon_type = "durin", "pyro", "sword"
     energy_cost, normal_hits = 70, 4
     implemented_constellations = 1
+    first_attack_delay = 11
     skill_constellation, burst_constellation = 5, 3
     hexerei = True
 

@@ -1,0 +1,69 @@
+# Kaeya
+first_attack_delay = 6
+constellations = 6
+notes = "Healing, his shield (C4) and the longer burst after a kill (C2) are not simulated."
+normal = [
+    { hits = [{ at = 14, talent = 1, hitlag = 0.03, heavy = true }], cancels = { N = 21, D = 14, swap = 14, E = 14, Q = 14, other = 30 } },
+    { hits = [{ at = 9, talent = 2, hitlag = 0.03, heavy = true }], cancels = { N = 21, D = 9, swap = 9, E = 9, Q = 9, other = 25 } },
+    { hits = [{ at = 14, talent = 3, hitlag = 0.06, heavy = true }], cancels = { N = 39, D = 14, swap = 14, E = 14, Q = 14, other = 47 } },
+    { hits = [{ at = 23, talent = 4, hitlag = 0.06, heavy = true }], cancels = { N = 38, D = 23, swap = 23, E = 23, Q = 23, other = 46 } },
+    { hits = [{ at = 30, talent = 5, hitlag = 0.1, heavy = true }], cancels = { D = 30, swap = 30, E = 30, Q = 30, other = 64 } },
+]
+
+[charge]
+hits = [{ at = 16, talent = 6, icd = "normal" }, { at = 16, talent = 7, icd = "normal" }]
+cancels = { N = 55, E = 37, Q = 36, D = 25, swap = 34, other = 55 }
+
+[skill]
+cooldown = 6
+cooldown_from = 25
+hits = [{ name = "Frostgnaw", at = 28, snapshot = 0, talent = 1, gauge = 2, particles = 2.67 }]
+cancels = { N = 53, Q = 52, D = 28, swap = 49, other = 53 }
+
+[burst]
+cooldown = 15
+cooldown_from = 48
+drain = 51
+cancels = { E = 78, N = 77, swap = 77, other = 78 }
+
+# Each icicle comes around every 2 s.
+[[effects]]
+name = "Glacial Waltz"
+when = "Q"
+before_c = 6
+snapshot = "0f"
+delay = "53f"
+every = "40f"
+times = 13
+hits = [{ talent = 1, icd = "burst" }]
+
+[[effects]]
+name = "Glacial Waltz"
+when = "Q"
+c = 6
+snapshot = "0f"
+delay = "53f"
+every = "30f"
+times = 17
+hits = [{ talent = 1, icd = "burst" }]
+
+[[effects]]
+name = "Excellent Blood (C1)"
+c = 1
+while = "enemy cryo"
+only = ["normal", "charge"]
+stats = { cr = 15 }
+
+[[effects]]
+name = "Glacial Whirlwind (C6)"
+c = 6
+when = "Q"
+delay = "52f"
+energy = 15
+
+# Up to two extra particles if Frostgnaw hits a Frozen target
+[[effects]]
+name = "Glacial Heart"
+when = "skill hit"
+while = "enemy frozen"
+particles = 1

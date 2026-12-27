@@ -1,8 +1,9 @@
 """Checks of character stats and of how team files are read."""
 import unittest
 
-from gsim.build import TeamFileError, load_team, merge, read_build
-from gsim.rotation import Rotation, RotationError
+from gsim.build import load_team, merge, read_build
+from gsim.errors import RotationError, TeamFileError
+from gsim.rotation import Rotation
 
 TEAM = "teams/varka-durin-prune-nicole.toml"
 

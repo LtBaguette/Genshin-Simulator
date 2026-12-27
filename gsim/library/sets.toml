@@ -1,0 +1,198 @@
+# Artifact set effects: "2" with two pieces, "4" with four.
+
+[crimsonwitchofflames]
+2 = [{ name = "Crimson Witch 2pc", stats = { "pyro%" = 15 } }]
+4 = [
+    { name = "Crimson Witch 4pc", stats = { "overload%" = 40, "burning%" = 40, "burgeon%" = 40, "vaporize%" = 15, "melt%" = 15 } },
+    { name = "Crimson Witch 4pc (Skill)", when = "E", stacks = 3, seconds = 10, stats = { "pyro%" = 7.5 } },
+]
+
+[goldentroupe]
+2 = [{ name = "Golden Troupe 2pc", only = "skill", stats = { "dmg%" = 20 } }]
+4 = [
+    { name = "Golden Troupe 4pc", only = "skill", stats = { "dmg%" = 25 } },
+    { name = "Golden Troupe 4pc (off the field)", while = "off field", only = "skill", stats = { "dmg%" = 25 } },
+    { name = "Golden Troupe 4pc (just swapped in)", when = "swap in", seconds = 2, only = "skill", stats = { "dmg%" = 25 } },
+]
+
+[deepwoodmemories]
+2 = [{ name = "Deepwood 2pc", stats = { "dendro%" = 15 } }]
+4 = [{ name = "Deepwood 4pc", when = ["skill hit", "burst hit"], seconds = 8, res = { dendro = 30 } }]
+
+[gildeddreams]
+2 = [{ name = "Gilded Dreams 2pc", stats = { em = 80 } }]
+4 = [
+    { name = "Gilded Dreams ATK", when = "reaction", cooldown = 8, seconds = 8, stats = { "atk%" = 14 }, of = "same element" },
+    { name = "Gilded Dreams EM", when = "reaction", cooldown = 8, seconds = 8, stats = { em = 50 }, of = "other elements" },
+]
+
+[blizzardstrayer]
+2 = [{ name = "Blizzard Strayer 2pc", stats = { "cryo%" = 15 } }]
+4 = [
+    { name = "Blizzard Strayer 4pc", while = "enemy cryo", stats = { cr = 20 } },
+    { name = "Blizzard Strayer 4pc (Frozen)", while = "enemy frozen", stats = { cr = 20 } },
+]
+
+[thunderingfury]
+2 = [{ name = "Thundering Fury 2pc", stats = { "electro%" = 15 } }]
+4 = [
+    { name = "Thundering Fury 4pc", stats = { "overload%" = 40, "electro-charged%" = 40, "superconduct%" = 40, "hyperbloom%" = 40, "aggravate%" = 20, "lunar-charged%" = 20, "stellar-conduct%" = 20 } },
+    { name = "Thundering Fury 4pc cooldown", when = ["quicken", "overload", "electro-charged", "superconduct", "hyperbloom", "aggravate", "lunar-charged", "stellar-conduct"], cooldown = 0.8, reduce_cooldown = 1 },
+]
+
+[heartofdepth]
+2 = [{ name = "Heart of Depth 2pc", stats = { "hydro%" = 15 } }]
+4 = [{ name = "Heart of Depth 4pc", when = "E", seconds = 15, only = ["normal", "charge"], stats = { "dmg%" = 30 } }]
+
+[tenacityofthemillelith]
+2 = [{ name = "Tenacity 2pc", stats = { "hp%" = 20 } }]
+4 = [{ name = "Tenacity 4pc", when = "skill hit", cooldown = 0.5, seconds = 3, to = "team", stats = { "atk%" = 20 } }]
+
+[instructor]
+2 = [{ name = "Instructor 2pc", stats = { em = 80 } }]
+4 = [{ name = "Instructor 4pc", when = "reaction", seconds = 8, to = "team", stats = { em = 120 } }]
+
+[flowerofparadiselost]
+2 = [{ name = "Paradise Lost 2pc", stats = { em = 80 } }]
+4 = [
+    { name = "Paradise Lost 4pc", stats = { "bloom%" = 40, "hyperbloom%" = 40, "burgeon%" = 40, "lunar-bloom%" = 10 } },
+    { name = "Paradise Lost 4pc stacks", when = ["bloom", "hyperbloom", "burgeon", "lunar-bloom"], cooldown = 1, stacks = 4, separate = true, seconds = 10, stats = { "bloom%" = 10, "hyperbloom%" = 10, "burgeon%" = 10, "lunar-bloom%" = 2.5 } },
+]
+
+[thundersoother]
+2 = []
+4 = [{ name = "Thundersoother 4pc", while = "enemy electro", stats = { "dmg%" = 35 } }]
+
+# Made for Stellar reactions
+[disenchantmentindeepshadow]
+2 = [{ name = "Disenchantment 2pc", stats = { "atk%" = 18 } }]
+4 = [
+    { name = "Disenchantment 4pc", stats = { "superconduct%" = 80, "stellar-conduct%" = 40 } },
+    { name = "Disenchantment 4pc CRIT", while = "enemy superconducted", stats = { cr = 16 } },
+]
+
+[scarletproof]
+2 = [{ name = "Scarlet Proof 2pc", stats = { "atk%" = 18 } }]
+4 = [{ name = "Scarlet Proof 4pc", when = "stellar-swirl", seconds = 10, stats = { cr = 16, "stellar-swirl%" = 40 } }]
+
+[heartofthefurnace]
+2 = [{ name = "Heart of the Furnace 2pc", stats = { "atk%" = 18 } }]
+4 = [
+    { name = "Heart of the Furnace 4pc ATK", when = ["stellar-conduct", "stellar-swirl", "stellar hit"], seconds = 12, stats = { "atk%" = 12 } },
+    { name = "Heart of the Furnace 4pc", when = ["stellar-conduct", "stellar-swirl", "stellar hit"], seconds = 12, to = "team", stats = { "stellar%" = 50 } },
+]
+
+# Everything else
+[gladiatorsfinale]
+2 = [{ name = "Gladiator 2pc", stats = { "atk%" = 18 } }]
+4 = [{ name = "Gladiator 4pc", while = "melee", only = "normal", stats = { "dmg%" = 35 } }]
+
+[wandererstroupe]
+2 = [{ name = "Wanderer 2pc", stats = { em = 80 } }]
+4 = [{ name = "Wanderer 4pc", while = "ranged", only = "charge", stats = { "dmg%" = 35 } }]
+
+[shimenawasreminiscence]
+2 = [{ name = "Shimenawa 2pc", stats = { "atk%" = 18 } }]
+4 = [{ name = "Shimenawa 4pc", when = "E", while = "energy 15", cooldown = 10, energy = -15, seconds = 10, only = ["normal", "charge", "plunge"], stats = { "dmg%" = 50 } }]
+
+[martialartist]
+2 = [{ name = "Martial Artist 2pc", only = ["normal", "charge"], stats = { "dmg%" = 15 } }]
+4 = [{ name = "Martial Artist 4pc", when = "E", seconds = 8, only = ["normal", "charge"], stats = { "dmg%" = 25 } }]
+
+[marechausseehunter]
+2 = [{ name = "Marechaussee 2pc", only = ["normal", "charge"], stats = { "dmg%" = 15 } }]
+
+[retracingbolide]
+2 = []
+4 = [{ name = "Retracing Bolide 4pc", while = "shielded", only = ["normal", "charge"], stats = { "dmg%" = 40 } }]
+
+[lavawalker]
+2 = []
+4 = [{ name = "Lavawalker 4pc", while = "enemy pyro", stats = { "dmg%" = 35 } }]
+
+[resolutionofsojourner]
+2 = [{ name = "Sojourner 2pc", stats = { "atk%" = 18 } }]
+4 = [{ name = "Sojourner 4pc", only = "charge", stats = { cr = 30 } }]
+
+[theexile]
+2 = [{ name = "Exile 2pc", stats = { er = 20 } }]
+4 = [{ name = "Exile 4pc", when = "Q", to = "others", delay = 2, every = 2, times = 3, energy = 2 }]
+
+[gambler]                               # the 4-piece effect needs defeated enemies
+2 = [{ name = "Gambler 2pc", only = "skill", stats = { "dmg%" = 20 } }]
+4 = []
+
+[paleflame]
+2 = [{ name = "Pale Flame 2pc", stats = { "physical%" = 25 } }]
+4 = [{ name = "Pale Flame 4pc", when = "skill hit", cooldown = 0.3, stacks = 2, seconds = 7, stats = { "atk%" = 9 }, at_max = { "physical%" = 25 } }]
+
+[desertpavilionchronicle]
+2 = [{ name = "Desert Pavilion 2pc", stats = { "anemo%" = 15 } }]
+4 = [
+    { name = "Desert Pavilion 4pc", when = "charge hit", seconds = 15, only = ["normal", "charge", "plunge"], stats = { "dmg%" = 40 } },
+    { name = "Desert Pavilion 4pc SPD", when = "charge hit", seconds = 15, stats = { speed = 10 } },
+]
+
+[finaleofthedeepgalleries]
+2 = [{ name = "Deep Galleries 2pc", stats = { "cryo%" = 15 } }]
+4 = [
+    { name = "Galleries: Normal used", when = "normal hit", seconds = 6, status = "Galleries: Normal used" },
+    { name = "Galleries: Burst used", when = "burst hit", seconds = 6, status = "Galleries: Burst used" },
+    { name = "Deep Galleries 4pc", while = ["energy empty", "not Galleries: Burst used"], only = "normal", stats = { "dmg%" = 60 } },
+    { name = "Deep Galleries 4pc (Burst)", while = ["energy empty", "not Galleries: Normal used"], only = "burst", stats = { "dmg%" = 60 } },
+]
+
+[nighttimewhispersintheechoingwoods]
+2 = [{ name = "Echoing Woods 2pc", stats = { "atk%" = 18 } }]
+4 = [
+    { name = "Echoing Woods 4pc", when = "E", seconds = 10, stats = { "geo%" = 20 } },
+    { name = "Echoing Woods 4pc (shielded)", when = "E", while = "shielded", seconds = 10, stats = { "geo%" = 30 } },
+]
+
+# Only two pieces: four need something that is not simulated, such as healing or losing HP.
+[berserker]
+2 = [{ name = "Berserker 2pc", stats = { cr = 12 } }]
+[braveheart]
+2 = [{ name = "Brave Heart 2pc", stats = { "atk%" = 18 } }]
+[defenderswill]
+2 = [{ name = "Defender's Will 2pc", stats = { "def%" = 30 } }]
+[huskofopulentdreams]
+2 = [{ name = "Husk of Opulent Dreams 2pc", stats = { "def%" = 30 } }]
+[bloodstainedchivalry]
+2 = [{ name = "Bloodstained Chivalry 2pc", stats = { "physical%" = 25 } }]
+[archaicpetra]
+2 = [{ name = "Archaic Petra 2pc", stats = { "geo%" = 15 } }]
+[aubadeofmorningstarandmoon]
+2 = [{ name = "Aubade of Morningstar and Moon 2pc", stats = { em = 80 } }]
+[echoesofanoffering]
+2 = [{ name = "Echoes of an Offering 2pc", stats = { "atk%" = 18 } }]
+[empyreansojourn]
+2 = [{ name = "Empyrean Sojourn 2pc", stats = { er = 20 } }]
+[epochaladvent]
+2 = [{ name = "Epochal Advent 2pc", stats = { "atk%" = 18 } }]
+[fragmentofharmonicwhimsy]
+2 = [{ name = "Fragment of Harmonic Whimsy 2pc", stats = { "atk%" = 18 } }]
+[nightoftheskysunveiling]
+2 = [{ name = "Night of the Sky's Unveiling 2pc", stats = { em = 80 } }]
+[nymphsdream]
+2 = [{ name = "Nymph's Dream 2pc", stats = { "hydro%" = 15 } }]
+[oceanhuedclam]
+2 = [{ name = "Ocean-Hued Clam 2pc", stats = { "healing%" = 15 } }]
+[songofdayspast]
+2 = [{ name = "Song of Days Past 2pc", stats = { "healing%" = 15 } }]
+[maidenbeloved]
+2 = [{ name = "Maiden Beloved 2pc", stats = { "healing%" = 15 } }]
+[scholar]
+2 = [{ name = "Scholar 2pc", stats = { er = 20 } }]
+[silkenmoonsserenade]
+2 = [{ name = "Silken Moon's Serenade 2pc", stats = { er = 20 } }]
+[unfinishedreverie]
+2 = [{ name = "Unfinished Reverie 2pc", stats = { "atk%" = 18 } }]
+[vermillionhereafter]
+2 = [{ name = "Vermillion Hereafter 2pc", stats = { "atk%" = 18 } }]
+[vourukashasglow]
+2 = [{ name = "Vourukasha's Glow 2pc", stats = { "hp%" = 20 } }]
+[adventurer]
+2 = [{ name = "Adventurer 2pc", stats = { hp = 1000 } }]
+[luckydog]
+2 = [{ name = "Lucky Dog 2pc", stats = { def = 100 } }]

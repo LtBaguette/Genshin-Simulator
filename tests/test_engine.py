@@ -3,8 +3,8 @@ import unittest
 
 from gsim.build import load_team
 from gsim.report import simulate
-from gsim.engine import (Cooldown, Hit, Sim, UnsupportedMechanic, defense_multiplier,
-                         resistance_multiplier)
+from gsim.engine import Cooldown, Hit, Sim
+from gsim.formulas import defense_multiplier, resistance_multiplier
 
 TEAM = "teams/varka-durin-prune-nicole.toml"
 GCSIM = {
@@ -72,19 +72,14 @@ class Fight(unittest.TestCase):
 
     def test_aura_loses_a_fifth_and_swirl_takes_half_a_unit(self):
         self.land(Hit(self.durin, "test", "pyro", 1, gauge=1))
-        self.assertAlmostEqual(self.sim.enemy.auras["pyro"][0], 0.8)
+        self.assertAlmostEqual(self.sim.enemy.aura("pyro"), 0.8)
         self.land(Hit(self.varka, "test", "anemo", 1, gauge=1))
-        self.assertAlmostEqual(self.sim.enemy.auras["pyro"][0], 0.3)
+        self.assertAlmostEqual(self.sim.enemy.aura("pyro"), 0.3)
 
     def test_standard_icd_applies_every_third_hit(self):
         hits = [Hit(self.durin, "test", "pyro", 1, gauge=1, icd="x") for _ in range(7)]
         self.land(*hits)
         self.assertEqual([h.gauge for h in hits], [1, 0, 0, 1, 0, 0, 1])
-
-    def test_unmodelled_reaction_stops_the_fight(self):
-        self.land(Hit(self.durin, "test", "pyro", 1, gauge=1))
-        with self.assertRaises(UnsupportedMechanic):
-            self.land(Hit(self.varka, "test", "hydro", 1, gauge=1))
 
     def test_pyro_swirl_damage(self):
         em = 16 * 200 / 2200

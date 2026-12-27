@@ -1,0 +1,145 @@
+# Fischl
+first_attack_delay = 9
+constellations = 5
+hexerei = true
+notes = "C6 is not included. Aimed Shots are not included."
+normal = [
+    { hits = [{ at = 25, talent = 1, single = true, gauge = 1 }], cancels = { D = 15, swap = 15, E = 15, Q = 15, other = 25 } },
+    { hits = [{ at = 21, talent = 2, single = true, gauge = 1 }], cancels = { D = 11, swap = 11, E = 11, Q = 11, other = 22 } },
+    { hits = [{ at = 34, talent = 3, single = true, gauge = 1 }], cancels = { D = 24, swap = 24, E = 24, Q = 24, other = 38 } },
+    { hits = [{ at = 36, talent = 4, single = true, gauge = 1 }], cancels = { D = 26, swap = 26, E = 26, Q = 26, other = 32 } },
+    { hits = [{ at = 31, talent = 5, single = true, gauge = 1 }], cancels = { D = 21, swap = 21, E = 21, Q = 21, other = 67 } },
+]
+
+[skill]
+cooldown = 25.3
+hits = [
+    { name = "Oz (summon)", at = 38, snapshot = 18, talent = 2, before_c = 2 },
+    { name = "Oz (summon)", at = 38, snapshot = 18, talent = 2, percent = 200, c = 2 },
+]
+cancels = { D = 14, swap = 42, other = 43 }
+
+[burst]
+cooldown = 15
+drain = 6
+hits = [{ name = "Midnight Phantasmagoria", at = 18, talent = 1, icd = "burst", icd_group = "fischl" }]
+cancels = { D = 115, swap = 24, other = 148 }
+
+# Oz, from her Skill or her Burst. A new Oz replaces the old one.
+[[effects]]
+name = "Oz"
+when = "E"
+snapshot = "18f"
+delay = "92f"
+every = "59f"
+times = 10
+hits = [{ talent = "skill.1", tag = "skill", icd = "oz", icd_group = "fischl", single = true, particles = 0.67, particle_wait = 0.1 }]
+
+[[effects]]
+name = "Oz is out"
+when = "E"
+delay = "18f"
+status = "Oz is out"
+seconds = 10
+
+[[effects]]
+name = "Raven form"                       # during her burst. Oz appears when she swaps out
+when = "Q"
+status = "Raven form"
+seconds = "114f"
+
+[[effects]]
+name = "Oz"
+when = "swap out"
+wait = "1f"
+while = "Raven form"
+snapshot = "0f"
+delay = "85f"
+every = "59f"
+times = 9
+hits = [{ talent = "skill.1", tag = "skill", icd = "oz", icd_group = "fischl", single = true, particles = 0.67, particle_wait = 0.1 }]
+
+[[effects]]
+name = "Oz is out"
+when = "swap out"
+wait = "1f"
+while = "Raven form"
+ends = "Raven form"
+status = "Oz is out"
+seconds = 10
+
+[[effects]]
+name = "Oz"
+when = "Q"                                # or here, when she stays on the field
+wait = "113f"
+while = "Raven form"
+snapshot = "0f"
+delay = "79f"
+every = "59f"
+times = 10
+hits = [{ talent = "skill.1", tag = "skill", icd = "oz", icd_group = "fischl", single = true, particles = 0.67, particle_wait = 0.1 }]
+
+[[effects]]
+name = "Oz is out"
+when = "Q"
+wait = "113f"
+while = "Raven form"
+status = "Oz is out"
+seconds = 10
+
+[[effects]]
+name = "Gaze of the Deep (C1)"
+c = 1
+when = "N"
+while = "not Oz is out"
+delay = "25f"
+keep_old = true
+hits = [{ percent = 22, element = "physical", tag = "other", gauge = 1 }]
+
+[[effects]]
+name = "Thundering Retribution"
+when = ["overload", "electro-charged", "lunar-charged", "superconduct", "stellar-conduct", "quicken",
+        "aggravate", "hyperbloom", "electro swirl"]
+by = "active"
+while = "Oz is out"
+cooldown = 0.5
+delay = "4f"
+keep_old = true
+stats_of = "Oz"
+hits = [{ percent = 80, tag = "skill" }]
+
+[[effects]]
+name = "Her Pilgrimage of Bleak (C4)"
+c = 4
+when = "Q"
+delay = "8f"
+hits = [{ percent = 222, icd = "burst", icd_group = "fischl", gauge = 2 }]
+
+# Hexerei: Secret Rite. For Fischl and whoever is on the field.
+[[effects]]
+name = "Overload with Oz"
+when = "overload"
+by = "anyone"
+while = ["hexerei", "Oz is out"]
+seconds = 10
+status = "Overload with Oz"
+
+[[effects]]
+name = "Hexerei: ATK"
+while = "Overload with Oz"
+to = ["self", "active"]
+stats = { "atk%" = 22.5 }
+
+[[effects]]
+name = "Electro-Charged with Oz"
+when = ["electro-charged", "lunar-charged"]
+by = "anyone"
+while = ["hexerei", "Oz is out"]
+seconds = 10
+status = "Electro-Charged with Oz"
+
+[[effects]]
+name = "Hexerei: EM"
+while = "Electro-Charged with Oz"
+to = ["self", "active"]
+stats = { em = 90 }

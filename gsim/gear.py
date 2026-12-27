@@ -3,7 +3,7 @@
 Each function receives the simulation and the wearer, and sets up the buffs. Stats printed on the
 weapon itself are already in the wearer's base stats.
 """
-from .engine import FOREVER, Hit, TALENT_TAGS, UnsupportedMechanic
+from .engine import FOREVER, Hit, TALENT_TAGS
 
 WEAPONS, WEAPON_TYPES, SETS = {}, {}, {}
 
@@ -127,7 +127,7 @@ def viridescent_venerer(sim, wearer, pieces):
     if pieces >= 2:
         wearer.buff("Viridescent 2pc", FOREVER, {"anemo%": 0.15})
     if pieces >= 4:
-        wearer.buff("Viridescent 4pc", FOREVER, {"swirl%": 0.60})
+        wearer.buff("Viridescent 4pc", FOREVER, {"swirl%": 0.60, "stellar-swirl%": 0.20})
 
         def on_swirl(hit, element):
             if hit.owner is wearer and sim.active is wearer:
@@ -155,14 +155,6 @@ def emblem_of_severed_fate(sim, wearer, pieces):
         wearer.buff("Emblem 4pc", FOREVER,
                     lambda: {"dmg%": min(0.75, 0.25 * wearer.stat("er", conversions=False))},
                     applies=lambda h: h.tag == "burst")
-
-
-@artifact_set("gladiatorsfinale")
-def gladiators_finale(sim, wearer, pieces):
-    if pieces >= 2:
-        wearer.buff("Gladiator 2pc", FOREVER, {"atk%": 0.18})
-    if pieces >= 4:
-        raise UnsupportedMechanic("4 pieces of Gladiator's Finale are not implemented, only 2")
 
 
 @artifact_set("celestialgift")

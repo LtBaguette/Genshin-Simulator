@@ -1,12 +1,14 @@
 """Runs a team many times and prints the results."""
 import csv
 import statistics
+import textwrap
 from collections import defaultdict
 from dataclasses import dataclass
 
 from .engine import Sim
 
-ACTION_NAMES = {"C!": "empowered charged", "N": "attack", "C": "charged", "E": "skill", "Q": "burst", "swap": "swap"}
+ACTION_NAMES = {"C!": "empowered charged", "N": "attack", "C": "charged", "E": "skill", "Q": "burst",
+                "swap": "swap"}
 
 
 @dataclass
@@ -64,6 +66,9 @@ def print_report(result):
     print(f"\n{team.name}")
     for warning in team.warnings:
         print(f"  Check: {warning}")
+    for build in team.builds:
+        if build.notes:
+            print(f"  Note: {build.name.title()}: {build.notes}")
     spread = statistics.pstdev(result.dps)
     print(f"\n  Team DPS  {mean:,.0f}" + (
         f"   (fights vary by about {spread:,.0f}, from {min(result.dps):,.0f} "
@@ -135,3 +140,17 @@ def write_log(team, path, random_crits=False, seed=1):
         writer.writeheader()
         writer.writerows(sim.log)
     return len(sim.log)
+
+
+def print_supported(content):
+    """Everything a team file can use, by the names to write there."""
+    def show(title, names):
+        text = textwrap.fill(", ".join(sorted(names)), 100, initial_indent="  ", subsequent_indent="  ")
+        print(f"\n{title}\n{text}")
+    print("Characters (highest constellation)")
+    for name, kit in sorted(content.kits.items()):
+        print(f"  {name:12} C{kit.implemented_constellations}   {getattr(kit, 'notes', '')}")
+    for kind in ("sword", "claymore", "polearm", "bow", "catalyst"):
+        show(kind.title() + "s", [n for n in content.weapons if content.weapon_types[n] == kind])
+    show("Artifact sets", set(content.sets) - content.two_piece_only)
+    show("Artifact sets, 2 pieces only", content.two_piece_only)

@@ -1,0 +1,73 @@
+# The classic "National" team with Sucrose: Vaporize from Xiangling and Xingqiu.
+name = "Xiangling C6, Bennett C5, Xingqiu C6, Sucrose C6"
+
+rotation = [
+    "xingqiu Q E N1",
+    "bennett E Q",
+    "xiangling Q E",
+    "bennett N1 E?",
+    "sucrose E N4 N4 N2",
+    "bennett E?",
+    "sucrose N4",
+]
+
+[fight]
+duration = 200
+enemy_level = 100
+enemy_res = 10
+
+[characters.xiangling]
+level = 90
+constellation = 6
+talents = [1, 9, 10]
+weapon = { name = "thecatch", refinement = 5 }
+
+[characters.xiangling.artifacts]
+standard = "kqms"
+sets = { emblemofseveredfate = 4 }
+sands = "er"
+goblet = "pyro%"
+circlet = "cr"
+rolls = { cr = 8, cd = 6, "atk%" = 2, er = 4 }
+
+[characters.bennett]
+level = 90
+constellation = 5
+talents = [1, 9, 10]
+weapon = { name = "favoniussword", refinement = 5 }
+
+[characters.bennett.artifacts]
+standard = "kqms"
+sets = { noblesseoblige = 4 }
+sands = "er"
+goblet = "hp%"
+circlet = "cr"
+rolls = { er = 8, "hp%" = 6, cr = 6 }
+
+[characters.xingqiu]
+level = 90
+constellation = 6
+talents = [1, 9, 10]
+weapon = { name = "favoniussword", refinement = 5 }
+
+[characters.xingqiu.artifacts]
+standard = "kqms"
+sets = { emblemofseveredfate = 4 }
+sands = "atk%"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { cr = 8, cd = 6, "atk%" = 4, er = 2 }
+
+[characters.sucrose]
+level = 90
+constellation = 6
+talents = [1, 9, 6]
+weapon = { name = "favoniuscodex", refinement = 5 }
+
+[characters.sucrose.artifacts]
+standard = "kqms"
+sets = { viridescentvenerer = 4 }
+sands = "em"
+goblet = "em"
+circlet = "em"
+rolls = { em = 4, er = 10, cr = 6 }

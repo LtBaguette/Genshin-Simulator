@@ -16,6 +16,7 @@ class Nicole(Character):
     name, element, weapon_type = "nicole", "pyro", "catalyst"
     energy_cost, normal_hits = 60, 3
     implemented_constellations = 0
+    first_attack_delay = 8
     hexerei = True
 
     def start(self):

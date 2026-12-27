@@ -1,0 +1,71 @@
+# A Stellar-Conduct team made of Odette and characters nearly everyone has.
+name = "Odette C0, Fischl C5, Kaeya C6, Sucrose C6"
+
+rotation = [
+    "fischl E? Q?",
+    "odette E E",
+    "sucrose E? D",
+    "kaeya E Q? N3 E? N3",
+    "odette N5",
+]
+
+[fight]
+duration = 200
+enemy_level = 100
+enemy_res = 10
+
+[characters.odette]
+level = 90
+constellation = 0
+talents = [8, 10, 10]
+weapon = { name = "whitelakefrostfeather", refinement = 1 }
+
+[characters.odette.artifacts]
+standard = "kqms"
+sets = { disenchantmentindeepshadow = 4 }
+sands = "atk%"
+goblet = "atk%"
+circlet = "cd"
+rolls = { cr = 10, cd = 6, "atk%" = 4 }
+
+[characters.fischl]
+level = 90
+constellation = 5
+talents = [1, 9, 9]
+weapon = { name = "thestringless", refinement = 5 }
+
+[characters.fischl.artifacts]
+standard = "kqms"
+sets = { goldentroupe = 4 }
+sands = "atk%"
+goblet = "electro%"
+circlet = "cr"
+rolls = { cr = 8, cd = 8, "atk%" = 4 }
+
+[characters.kaeya]
+level = 90
+constellation = 6
+talents = [6, 9, 9]
+weapon = { name = "favoniussword", refinement = 5 }
+
+[characters.kaeya.artifacts]
+standard = "kqms"
+sets = { noblesseoblige = 4 }
+sands = "er"
+goblet = "cryo%"
+circlet = "cr"
+rolls = { cr = 8, cd = 6, "atk%" = 6 }
+
+[characters.sucrose]
+level = 90
+constellation = 6
+talents = [1, 9, 6]
+weapon = { name = "favoniuscodex", refinement = 5 }
+
+[characters.sucrose.artifacts]
+standard = "kqms"
+sets = { viridescentvenerer = 4 }
+sands = "em"
+goblet = "em"
+circlet = "em"
+rolls = { em = 4, er = 10, cr = 6 }

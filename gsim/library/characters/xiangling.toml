@@ -1,0 +1,79 @@
+# Xiangling
+first_attack_delay = 7
+constellations = 6
+levels_at = [5, 3]
+notes = "Guoba's chili pepper (+10% ATK when picked up) is not included."
+normal = [
+    { hits = [{ at = 12, talent = 1, hitlag = 0.03, heavy = true }], cancels = { D = 12, swap = 12, E = 12, Q = 12, other = 20 } },
+    { hits = [{ at = 8, talent = 2, hitlag = 0.03, heavy = true }], cancels = { D = 8, swap = 8, E = 8, Q = 8, other = 17 } },
+    { hits = [{ at = 11, talent = 3, hitlag = 0.03, heavy = true }, { at = 18, talent = 3 }], cancels = { C = 24, D = 18, swap = 18, E = 18, Q = 18, other = 28 } },
+    { hits = [{ at = 5, talent = 4 }, { at = 15, talent = 4 }, { at = 24, talent = 4 }, { at = 29, talent = 4, hitlag = 0.03, heavy = true }], cancels = { C = 34, D = 29, swap = 29, E = 29, Q = 29, other = 37 } },
+    { hits = [{ at = 21, talent = 5, hitlag = 0.09, heavy = true }], cancels = { D = 21, swap = 21, E = 21, Q = 21, other = 70 } },
+]
+
+[charge]
+hits = [{ at = 24, talent = 6, icd = "charge", icd_group = "polearm charge" }]
+cancels = { N = 67, Q = 67, D = 24, swap = 66, other = 69 }
+
+[skill]
+cooldown = 12
+cooldown_from = 13
+cancels = { swap = 38, other = 39 }
+
+[burst]
+cooldown = 20
+cooldown_from = 18
+drain = 24
+hits = [
+    { name = "Pyronado swing", at = 18, talent = 1, icd = "burst", hitlag = 0.03, heavy = true, own_clock = true },
+    { name = "Pyronado swing", at = 33, talent = 2, icd = "burst", hitlag = 0.03, heavy = true, own_clock = true },
+    { name = "Pyronado swing", at = 57, talent = 3, icd = "burst", hitlag = 0.03, heavy = true, own_clock = true },
+]
+cancels = { swap = 79, other = 80 }
+
+[[effects]]
+name = "Guoba"
+when = "E"
+snapshot = "13f"
+delay = "126f"
+every = "100f"
+times = 4
+hits = [{ talent = 1, particles = 1, particle_wait = 1 }]
+
+[[effects]]
+name = "Pyronado"
+when = "Q"
+before_c = 4
+snapshot = "56f"
+delay = "56f"
+every = "73f"
+own_clock = "start"
+seconds = 10
+hits = [{ talent = 4 }]
+
+[[effects]]
+name = "Pyronado"
+when = "Q"
+c = 4
+snapshot = "56f"
+delay = "56f"
+every = "73f"
+own_clock = "start"
+seconds = 14
+hits = [{ talent = 4 }]
+
+[[effects]]
+name = "Crispy Outside, Tender Inside (C1)"
+c = 1
+when = "skill hit"
+res = { pyro = 15 }
+seconds = 6
+
+[[effects]]
+name = "Condensed Pyronado (C6)"
+c = 6
+when = "Q"
+delay = "56f"
+to = "team"
+stats = { "pyro%" = 15 }
+seconds = 14

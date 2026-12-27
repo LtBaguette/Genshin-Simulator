@@ -1,0 +1,114 @@
+# Xingqiu
+first_attack_delay = 7
+constellations = 6
+levels_at = [5, 3]
+notes = "Damage reduction and healing are not simulated."
+normal = [
+    { hits = [{ at = 10, talent = 1, hitlag = 0.03, heavy = true }], cancels = { N = 18, D = 10, swap = 10, E = 10, Q = 10, other = 35 } },
+    { hits = [{ at = 13, talent = 2, hitlag = 0.03, heavy = true }], cancels = { N = 24, D = 13, swap = 13, E = 13, Q = 13, other = 29 } },
+    { hits = [{ at = 9, talent = 3, hitlag = 0.06, heavy = true }, { at = 19, talent = 4, hitlag = 0.06, heavy = true }], cancels = { N = 26, D = 19, swap = 19, E = 19, Q = 19, other = 35 } },
+    { hits = [{ at = 17, talent = 5, hitlag = 0.06, heavy = true }], cancels = { N = 28, D = 17, swap = 17, E = 17, Q = 17, other = 33 } },
+    { hits = [{ at = 18, talent = 6, hitlag = 0.1, heavy = true }, { at = 39, talent = 7, hitlag = 0.1, heavy = true }], cancels = { D = 39, swap = 39, E = 39, Q = 39, other = 66 } },
+]
+
+[skill]
+cooldown = 21
+cooldown_from = 10
+hits = [
+    { name = "Fatal Rainscreen", at = 12, talent = 1, hitlag = 0.02, heavy = true, own_clock = true, particles = 5, particle_wait = 1, before_c = 4 },
+    { name = "Fatal Rainscreen", at = 12, talent = 1, hitlag = 0.02, heavy = true, own_clock = true, particles = 5, particle_wait = 1, c = 4, boost_while = { Raincutter = 1.5 } },
+    { name = "Fatal Rainscreen", at = 31, talent = 2, hitlag = 0.02, heavy = true, own_clock = true, before_c = 4 },
+    { name = "Fatal Rainscreen", at = 31, talent = 2, hitlag = 0.02, heavy = true, own_clock = true, c = 4, boost_while = { Raincutter = 1.5 } },
+]
+cancels = { E = 65, other = 67 }
+
+[burst]
+cooldown = 20
+drain = 3
+cancels = { N = 33, E = 33, other = 40 }
+
+# While Raincutter is up, the active character's Normal Attacks call swords, once a second.
+[[effects]]
+name = "Raincutter"
+when = "Q"
+before_c = 2
+seconds = "933f"
+status = "Raincutter"
+
+[[effects]]
+name = "Raincutter"
+when = "Q"
+c = 2
+seconds = "1113f"
+status = "Raincutter"
+
+[[effects]]
+name = "Sword rain"
+before_c = 6
+when = "attacking"
+by = "active"
+while = "Raincutter"
+cooldown = 1
+delay = "20f"
+snapshot = "0f"
+keep_old = true
+pattern = [2, 3]
+hits = [{ talent = "burst.1", tag = "burst", icd = "burst" }]
+
+[[effects]]
+name = "Sword rain"
+c = 6
+when = "attacking"
+by = "active"
+while = "Raincutter"
+cooldown = 1
+delay = "20f"
+snapshot = "0f"
+keep_old = true
+pattern = [2, 3, 5]
+energy_pattern = [0, 0, 3]
+hits = [{ talent = "burst.1", tag = "burst", icd = "burst" }]
+
+[[effects]]
+name = "Flash of Genius"
+stats = { "hydro%" = 20 }
+
+[[effects]]
+name = "Rainbow Upon the Azure Sky (C2)"
+c = 2
+when = "burst hit"
+res = { hydro = 15 }
+seconds = 4
+
+# The Rain Swords that circle the active character deal no damage, but they do apply Hydro.
+[[effects]]
+name = "Rain Sword (applies Hydro)"
+when = "E"
+delay = "44f"
+every = "135f"
+seconds = 15
+extend = true
+own_clock = true
+hits = [{ percent = 0, tag = "other" }]
+
+[[effects]]
+name = "Rain Sword (applies Hydro)"
+when = "Q"
+before_c = 2
+delay = "19f"
+every = "135f"
+seconds = "933f"
+extend = true
+own_clock = true
+hits = [{ percent = 0, tag = "other" }]
+
+[[effects]]
+name = "Rain Sword (applies Hydro)"
+when = "Q"
+c = 2
+delay = "19f"
+every = "135f"
+seconds = "1113f"
+extend = true
+own_clock = true
+hits = [{ percent = 0, tag = "other" }]

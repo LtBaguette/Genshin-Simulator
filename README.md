@@ -16,14 +16,46 @@ python -m gsim teams/varka-durin-prune-nicole.toml
 | `--log hits.csv` | save every hit with the numbers behind it |
 | `--stats` | check each character's stats against the game |
 
-## Supported so far
-- **Varka** up to C2, **Durin** up to C1, **Prune** up to C6, **Nicole** C0
-- **Weapons:** Gest of the Mighty Wolf, Wolf-Fang, Skyward Atlas, Thrilling Tales of Dragon Slayers
-- **Artifact sets:** A Day Carved From Rising Winds, Celestial Gift, Viridescent Venerer,
-  Noblesse Oblige, Emblem of Severed Fate, and 2 pieces of Gladiator's Finale
-- One enemy, and Pyro Swirl as the only reaction
+`python -m gsim --list` shows everything it supports.
 
-Anything else stops with an error instead of giving a wrong number.
+## Supported so far
+- **Characters:** Bennett, Collei, Durin (C1), Fischl (C5), Kaeya, Nicole (C0), Odette, Prune, Sucrose,
+  Varka (C2), Xiangling and Xingqiu. Up to C6 unless noted.
+- **Weapons and artifact sets:** more than 80 weapons, and more than 50 sets, 24 of them with only their
+  2-piece effect
+- **Reactions:** all of them, including Stellar and Lunar reactions. Only the Lunar ones have not been
+  compared with gcsim, because no Lunar character is included yet
+- **Your own** artifacts, buffs, weapons, sets and characters, written as text.
+  See [docs/adding-content.md](docs/adding-content.md)
+
+Not simulated: healing and HP changes, enemy attacks, shield strength, and more than one enemy.
+Anything else that is missing stops with an error instead of giving a wrong number. To go on without a
+missing weapon or set effect, put `ignore_missing = true` at the top of the team file.
+
+## Making a team
+Copy a file in `teams/` and change it. This is a whole team file:
+
+```toml
+rotation = ["bennett E Q?", "xiangling E Q? N3"]     # Q? means: only if it is ready
+
+[characters.bennett]
+level = 90
+constellation = 6
+talents = [1, 9, 9]
+weapon = { name = "favoniussword", refinement = 3 }
+artifacts = { standard = "kqms", sets = { noblesseoblige = 4 }, sands = "er", goblet = "pyro%", circlet = "cr", rolls = { er = 8, cr = 8, cd = 4 } }
+
+[characters.xiangling]
+level = 90
+constellation = 6
+talents = [1, 9, 10]
+weapon = { name = "thecatch", refinement = 5 }
+artifacts = "equipped"           # your own, see below
+
+[[buffs]]                        # anything the simulator doesn't know, such as food
+name = "Food"
+stats = { atk = 372, cr = 12 }
+```
 
 ## Using your own account
 Edit the team file, or add a variant and leave the original alone. Use the numbers the game shows.
@@ -50,6 +82,16 @@ The report warns about pieces that are missing or impossible.
 
 `standard = "kqms"` stands for typical good artifacts instead, following the
 [KQM standards](https://kqm.gg): 2 rolls of every substat plus 20 you choose in `rolls`.
+
+**Saved artifacts:** `python -m gsim.artifacts add` asks for an artifact and saves it under a name in
+`custom/artifacts.toml`. After that, a name is enough:
+
+```toml
+artifacts = ["varka flower", "varka plume", "varka sands", "anemo goblet", "cd circlet"]
+```
+
+A scanner's export in the GOOD format can bring in your whole account: save it as `custom/artifacts.json`
+and write `artifacts = "equipped"` for what each character wears in the game.
 
 **Variants** list only what changes:
 
@@ -79,9 +121,53 @@ Without `?`, a character waits until the button is ready. The report shows how l
 Optional `[fight]` settings: `duration`, `enemy_level`, `enemy_res`, `swap_delay` and `human_delay`
 (frames, for imperfect play), and `clear_particles_every` (seconds, or `false` for none).
 
+## Stellar reactions
+They exist only with someone in the party who turns them on, such as Odette. Nobody has to turn
+anything on in the team file.
+
+**Stellar-Conduct** (Cryo + Electro) replaces Superconduct and deals no damage itself. It opens a
+Polestar Field for 6 s, and triggering it again keeps the field going. The field counts Cryo and Electro
+attacks. Every 4 s the count, up to 12, becomes a buff for the next 4 s:
+
+| Counted attacks | Cryo and Electro DMG Bonus | Multiplier on "Stellar-Conduct DMG" |
+|---|---|---|
+| 0 | 20% | ×1 |
+| 1 | 29% | ×1.45 |
+| 6 | 34% | ×1.7 |
+| 12 | 40% | ×2 |
+
+It also lowers Physical RES by 40%. Only certain talents, such as Odette's, deal Stellar-Conduct DMG.
+
+**Stellar Swirl** (Anemo + Cryo) replaces Cryo Swirl. It hits at once for ×0.75 Anemo damage and leaves a
+vortex. After 3 s, or at the sixth Stellar Swirl, the vortex explodes for Cryo damage: ×2, or ×3 after
+three or more Stellar Swirls.
+
+Everyone who applied the Cryo or triggered the reaction contributes, each with their own stats:
+
+```
+level value (1,447 at 90) × multiplier × (1 + 6 × EM / (EM + 2000) + reaction bonus) × CRIT × enemy RES
+```
+
+The game adds 60% of the largest contribution, 30% of the second and 5% of each other one. The
+enemy's DEF, ATK and Elemental DMG Bonus don't matter. Elemental Mastery, CRIT, RES shred and "Stellar"
+bonuses do.
+
 ## Accuracy
-Against [gcsim](https://gcsim.app) v2.52.1, this team and all its variants agree within 1% in total and
-for each character. To check again, download gcsim and run:
+Compared with [gcsim](https://gcsim.app) v2.52.1, total DPS of each team:
+
+| Team | Difference |
+|---|---|
+| Varka, Durin, Prune, Nicole, and all its variants | less than 0.2% |
+| Xiangling, Bennett, Xingqiu, Sucrose | less than 1% |
+| Varka, Prune, Odette, Kaeya (Stellar Swirl) | +5% |
+| Odette, Fischl, Kaeya, Sucrose (Stellar-Conduct) | −5% |
+
+The Stellar teams differ on purpose, where the official texts seem to disagree with gcsim:
+- Prune's 30% ATK for Hexerei characters who trigger Swirl also counts for Stellar Swirl here.
+- A new Polestar Field starts counting at zero. In gcsim it keeps the count of the last field.
+- Odette's weapon raises only her own CRIT DMG in Stellar Swirl, not everyone's.
+
+If gcsim turns out to be right, so are its numbers. To check again, download gcsim and run:
 
 ```
 python tools/compare_gcsim.py teams/varka-durin-prune-nicole.toml --gcsim path/to/gcsim
@@ -91,10 +177,9 @@ python -m unittest
 Frame timings and some mechanics details follow gcsim's measurements, so a mistake there would be
 repeated here.
 
-## Adding characters
-The official numbers for every character, weapon and artifact set are already in `gsim/data/`.
-Run `python tools/fetch_data.py` to update them after a new game version. Write the kit in
-`gsim/kits/`. Weapons and artifact sets go in `gsim/gear.py`.
+## Updating
+The official numbers for every character, weapon and artifact set are in `gsim/data/`. Run
+`python tools/fetch_data.py` to update them after a new game version.
 
 Character, weapon and talent numbers come from
 [genshin-db](https://github.com/theBowja/genshin-db) (MIT). Genshin Impact belongs to HoYoverse.

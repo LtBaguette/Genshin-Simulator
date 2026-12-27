@@ -16,6 +16,9 @@ WEAPON_TYPES = {"WEAPON_SWORD_ONE_HAND": "sword", "WEAPON_CLAYMORE": "claymore",
                 "WEAPON_POLE": "polearm", "WEAPON_BOW": "bow", "WEAPON_CATALYST": "catalyst"}
 
 
+DASH_FRAMES = {"BODY_BOY": 21, "BODY_LOLI": 21, "BODY_MALE": 19, "BODY_LADY": 22, "BODY_GIRL": 20}
+
+
 def download(kind):
     request = urllib.request.Request(SOURCE.format(kind), headers={"User-Agent": "gsim-fetch"})
     with urllib.request.urlopen(request, timeout=60) as response:
@@ -67,7 +70,8 @@ def main():
                    else text[base]["elementType"].removeprefix("ELEMENT_").lower())
         characters[name] = {"title": talent_text[name]["name"], "element": element,
                             "weapon": WEAPON_TYPES[text[base]["weaponType"]],
-                            "energy": energy_cost(talents[name]), **growth(stats[base])}
+                            "energy": energy_cost(talents[name]),
+                            "dash": DASH_FRAMES.get(text[base]["bodyType"], 20), **growth(stats[base])}
     write("characters.json", characters)
     write("talents.json", talents)
     write("character_curves.json", curve_table(curves))

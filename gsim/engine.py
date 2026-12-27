@@ -5,51 +5,21 @@ call `sim.hit(...)`, `sim.after(...)`, `character.buff(...)` and so on.
 
 Times are in frames (60 per second). Percentages are fractions here (0.466, not 46.6).
 """
-import heapq
-import json
 import math
 import random
 from collections import defaultdict
-from dataclasses import dataclass, field
-from pathlib import Path
+from dataclasses import dataclass, field, replace
+
+from . import formulas
+from .enemy import Enemy
+from .errors import UnsupportedMechanic
+from .special import Special
+from .timeline import Timeline
 
 FOREVER = math.inf
-LEVEL_DAMAGE = json.loads((Path(__file__).parent / "data/reaction_levels.json").read_text())
-
-# Internal cooldown groups: (reset time, which hits apply their element, which hits deal damage).
-# After the last entry in a pattern, its final value repeats.
-ICD_GROUPS = {
-    "standard": (150, [1, 0, 0] * 8, [1]),
-    "swirl": (30, [1], [1, 1, 0]),
-    "durin white dragon": (90, [1, 0], [1]),
-    "durin dark dragon": (120, [1, 0], [1]),
-    "durin dark skill": (18, [1, 0, 0], [1]),
-}
 
 TALENT_TAGS = {"normal", "charge", "plunge", "skill", "burst"}
-
-
-class UnsupportedMechanic(Exception):
-    """The fight reached something the simulator does not model yet."""
-
-
-class Timeline:
-    """Callbacks waiting for their frame, run in order of (frame, order added)."""
-
-    def __init__(self):
-        self.queue = []
-        self.count = 0
-
-    def add(self, frame, callback):
-        heapq.heappush(self.queue, (frame, self.count, callback))
-        self.count += 1
-
-    def run(self, now):
-        while self.queue and self.queue[0][0] <= now:
-            heapq.heappop(self.queue)[2]()
-
-    def shift(self, frames):
-        self.queue = [(frame + frames, order, callback) for frame, order, callback in self.queue]
+STELLAR_TAGS = {"stellar-conduct", "stellar-swirl"}
 
 
 @dataclass(slots=True)
@@ -122,12 +92,16 @@ class Cooldown:
 
 @dataclass(slots=True)
 class Hit:
-    """One instance of damage."""
+    """One instance of damage.
+
+    kind decides the formula: "talent" for ordinary hits, "direct" for talents that deal Stellar
+    or Lunar reaction damage (the tag says which), "reaction" for damage already worked out.
+    """
     owner: "Character"
     name: str
     element: str
-    multiplier: float = 0.0          # share of ATK, 1.0 = 100%
-    tag: str = "other"               # normal, charge, skill, burst, swirl or other
+    multiplier: float = 0.0          # share of the scaling stat, 1.0 = 100%
+    tag: str = "other"               # normal, charge, plunge, skill, burst, other or a reaction
     gauge: float = 0.0               # elemental units applied, usually 1
     icd: str | None = None           # hits sharing this name share an internal cooldown
     icd_group: str = "standard"
@@ -139,7 +113,19 @@ class Hit:
     special: bool = False            # counts for bonuses that name Varka's special attacks
     on_damage: tuple = ()
     stats: dict | None = None        # the attacker's stats, filled in when snapshotted
-    reaction: str = ""
+    scaling: str = "atk"             # atk, hp, def or em
+    kind: str = "talent"
+    blunt: bool | None = None        # shatters Frozen. None: claymore Normal and Charged Attacks
+    single: bool = False             # can't reach Dendro Cores next to the target
+    extra: dict = field(default_factory=dict)           # stats from buffs limited to such hits
+    amplify: float = 1.0             # Vaporize or Melt
+    reacted: bool = False            # a reaction used up the element
+    reactions: list = field(default_factory=list)
+    amount: float = 0.0              # damage dealt
+
+    def copy(self):
+        stats = None if self.stats is None else dict(self.stats)
+        return replace(self, stats=stats, extra={}, reactions=[])
 
 
 @dataclass(slots=True)
@@ -167,6 +153,10 @@ class Character:
     implemented_constellations = 0
     skill_constellation, burst_constellation = 3, 5   # which constellation adds 3 levels
     hexerei = False
+    particle_delay = 100             # frames until dropped particles arrive
+    first_attack_delay = 0           # frames until the first Normal Attack of a string calls sword waves
+    known_statuses = ()              # statuses that TOML effects may name in "while"
+    enables = ()                     # reactions this character unlocks, such as "stellar"
 
     def __init__(self, sim, build):
         if build.constellation > self.implemented_constellations:
@@ -175,12 +165,17 @@ class Character:
                 f"but the team file asks for C{build.constellation}")
         self.sim, self.build = sim, build
         self.level, self.constellation = build.level, build.constellation
-        self.base_atk = build.base_atk
+        self.base_atk, self.base_hp, self.base_def = build.base_atk, build.base_hp, build.base_def
         self.base_stats = build.stats
         self.energy = self.energy_cost
         self.buffs = {}
         self.statuses = {}           # name -> [end frame, is it extended by hitlag]
         self.timeline = Timeline()
+        # Used by effects written in TOML.
+        self.effect_runs, self.effect_stacks, self.effect_ends = {}, {}, {}
+        self.effect_stats = {}
+        self.absorbed = None
+        self.infusions = {}          # name -> [end frame, element, tags]
         self.frozen = 0
         self.combo = 0
         self.skill_cd, self.burst_cd = Cooldown(self), Cooldown(self)
@@ -212,9 +207,15 @@ class Character:
                     total += stats.get(name, 0.0)
         return total
 
+    def total(self, name, stats=None, conversions=True):
+        """Total ATK, HP or DEF, or any other stat. From a snapshot if `stats` is given."""
+        def read(stat):
+            return stats.get(stat, 0.0) if stats is not None else self.stat(stat, conversions)
+        base = {"atk": self.base_atk, "hp": self.base_hp, "def": self.base_def}.get(name)
+        return read(name) if base is None else base * (1 + read(name + "%")) + read(name)
+
     def atk(self, conversions=True):
-        return (self.base_atk * (1 + self.stat("atk%", conversions))
-                + self.stat("atk", conversions))
+        return self.total("atk", conversions=conversions)
 
     def snapshot(self):
         total = dict(self.base_stats)
@@ -230,6 +231,27 @@ class Character:
 
     def buff(self, name, duration, stats, **options):
         self.buffs[name] = Buff(self.sim.now + duration, stats, **options)
+
+    def infuse(self, name, element, duration, tags=("normal", "charge", "plunge")):
+        """Turn Physical attacks into an element for a while. Bows and catalysts can't be infused."""
+        if self.weapon_type in ("bow", "catalyst"):
+            return
+        self.infusions[name] = [self.sim.now + duration, element, tags]
+
+    def infusion(self, tag):
+        found = {element for end, element, tags in self.infusions.values()
+                 if end > self.sim.now and tag in tags}
+        if len(found) > 1:
+            raise UnsupportedMechanic(f"{self.name} is infused with {' and '.join(sorted(found))} "
+                                      "at once. Which one wins is not modelled")
+        return found.pop() if found else None
+
+    @property
+    def radiance(self):
+        """Which Stellar reaction this character's talents currently follow, or None."""
+        if self.has_buff("Polestar Field"):
+            return "stellar-conduct"
+        return "stellar-swirl" if self.has_status("stellar swirl radiance") else None
 
     def has_buff(self, name):
         return name in self.buffs and self.buffs[name].until > self.sim.now
@@ -264,6 +286,9 @@ class Character:
         for status in self.statuses.values():
             if status[1] and status[0] > now:
                 status[0] += extra
+        for infusion in self.infusions.values():
+            if infusion[0] > now:
+                infusion[0] += extra
         self.timeline.shift(extra)
 
     def shorten(self, cooldown):
@@ -309,7 +334,7 @@ class Character:
     def why_not_ready(self, kind):
         """None if the action can be used now, else the reason it can't."""
         now = self.sim.now
-        if kind == "E" and not self.skill_cd.ready(now):
+        if kind[0] == "E" and not self.skill_cd.ready(now):
             return "cooldown"
         if kind == "Q":
             if self.energy < self.energy_cost - 1e-9:
@@ -319,6 +344,8 @@ class Character:
         if kind == "C!" and not self.empowered_charge_ready():
             return "no empowered charge"
         if kind == "C" and self.sim.stamina < self.stamina_cost():
+            return "stamina"
+        if kind == "D" and self.sim.stamina < 18 * (1 + self.stat("stamina%")):
             return "stamina"
         return None
 
@@ -353,124 +380,19 @@ class Character:
     def charge(self):
         self._missing("Charged Attack")
 
+    def dash(self):
+        self.sim.stamina -= 18 * (1 + self.stat("stamina%"))
+        self.sim.last_stamina_use = self.sim.now
+        return Action("D", {"*": self.build.dash}, self.build.dash, self.build.dash)
+
+    def hold_skill(self):
+        self._missing("holding the Elemental Skill")
+
     def skill(self):
         self._missing("Elemental Skill")
 
     def burst(self):
         self._missing("Elemental Burst")
-
-
-class Enemy:
-    """One target: its auras, resistances and internal cooldown counters."""
-
-    def __init__(self, sim, level, resistances):
-        self.sim, self.level, self.resistances = sim, level, resistances
-        self.res_changes = {}        # name -> [end frame, element, amount]
-        self.auras = {}              # element -> [units left, units lost per frame]
-        self.icd = {}
-        self.frozen = 0
-        self.swirl_ready = {}
-
-    def tick(self):
-        if self.frozen > 0:
-            self.frozen -= 1
-            return
-        for element in list(self.auras):
-            aura = self.auras[element]
-            aura[0] -= aura[1]
-            if aura[0] <= 1e-9:
-                del self.auras[element]
-
-    def freeze(self, frames):
-        extra = max(frames, self.frozen) - self.frozen
-        self.frozen += extra
-        for change in self.res_changes.values():
-            if change[0] > self.sim.now:
-                change[0] += extra
-
-    def lower_res(self, name, element, amount, duration):
-        self.res_changes[name] = [self.sim.now + duration, element, -amount]
-
-    def resistance(self, element):
-        now = self.sim.now
-        return self.resistances[element] + sum(
-            amount for end, changed, amount in self.res_changes.values()
-            if changed == element and end > now)
-
-    def passes_icd(self, hit, column):
-        """1 if internal cooldown lets this hit through, else 0. Counts the hit.
-
-        column 1 is the pattern for applying the element, column 2 the one for dealing damage.
-        """
-        if hit.icd is None:
-            return 1
-        reset, *patterns = ICD_GROUPS[hit.icd_group]
-        pattern = patterns[column - 1]
-        key = (hit.owner.name, hit.icd, hit.icd_group, column)
-        if key not in self.icd:
-            self.icd[key] = 0
-            self.sim.after(reset - 1, lambda: self.icd.pop(key))
-        count = self.icd[key]
-        self.icd[key] += 1
-        return pattern[min(count, len(pattern) - 1)]
-
-    # --- elements ----------------------------------------------------------------------
-
-    def react(self, hit):
-        others = [e for e in self.auras if e != hit.element]
-        if not others:
-            return
-        if hit.element == "anemo" and others == ["pyro"]:
-            self.swirl(hit, "pyro")
-        else:
-            raise UnsupportedMechanic(
-                f"{hit.element} hitting {' + '.join(others)}: only Pyro Swirl is implemented so far")
-
-    def swirl(self, hit, element):
-        aura = self.auras[element]
-        used = min(hit.gauge * 0.5, aura[0])      # Anemo removes half its own gauge
-        aura[0] -= used
-        if aura[0] <= 1e-9:
-            del self.auras[element]
-        hit.gauge -= used / 0.5
-        hit.reaction = "swirl"
-        self.sim.emit("swirl", hit, element)
-
-        if self.sim.now >= self.swirl_ready.get(element, 0):
-            self.swirl_ready[element] = self.sim.now + 6
-            owner = hit.owner
-            em = owner.stat("em")
-            bonus = 16 * em / (2000 + em) + owner.stat("swirl%")
-            self.sim.hit(Hit(owner, f"Swirl ({element})", element, tag="swirl",
-                             icd=f"swirl {element}", icd_group="swirl", ignore_def=1.0,
-                             flat=0.6 * (1 + bonus) * LEVEL_DAMAGE[owner.level - 1],
-                             stats={}), 1)
-
-    def attach(self, hit):
-        """Leave the hit's element on the target. New auras keep 80% of their gauge."""
-        if hit.element in ("anemo", "geo", "physical"):
-            return
-        units, duration = 0.8 * hit.gauge, 60 * (2.5 * hit.gauge + 7)
-        aura = self.auras.get(hit.element)
-        if aura is None:
-            self.auras[hit.element] = [units, units / duration]
-        elif units >= aura[0]:
-            aura[0] = units
-            if hit.element == "pyro":             # only Pyro also takes the new decay rate
-                aura[1] = units / duration
-
-
-def resistance_multiplier(resistance):
-    if resistance < 0:
-        return 1 - resistance / 2
-    if resistance < 0.75:
-        return 1 - resistance
-    return 1 / (4 * resistance + 1)
-
-
-def defense_multiplier(attacker_level, enemy_level, ignored=0.0):
-    attacker = attacker_level + 100
-    return attacker / (attacker + (enemy_level + 100) * (1 - ignored))
 
 
 class Sim:
@@ -479,8 +401,7 @@ class Sim:
     MAX_STAMINA = 240
 
     def __init__(self, team, seed=0, random_crits=False, log=False):
-        from .kits import KITS
-        from .gear import SETS, WEAPONS
+        from .effects import team_buffs
         self.team, self.rng, self.random_crits = team, random.Random(seed), random_crits
         self.now = 0
         self.listeners = defaultdict(list)
@@ -495,21 +416,27 @@ class Sim:
         self.last_whole = None                    # (frame, damage, hits) when a rotation last ended
 
         fight = team.fight
-        self.enemy = Enemy(self, fight.enemy_level, fight.enemy_res)
-        self.characters = [KITS[build.name](self, build) for build in team.builds]
+        self.enemy = Enemy(self, fight.enemy_level, fight.enemy_res, fight.freezable)
+        self.special = Special(self)
+        self.shield_until = FOREVER if fight.shielded else 0
+        self.characters = [team.content.kits[build.name](self, build) for build in team.builds]
         self.by_name = {c.name: c for c in self.characters}
+        self.enabled = {name for c in self.characters for name in c.enables} | set(fight.enable)
         self.active = self.by_name[team.rotation.first_character]
         self.action, self.state = None, "idle"
         self.swap_ready = 0
         self.last_energy_proc = -FOREVER
 
         for character in self.characters:
-            WEAPONS[character.build.weapon](self, character, character.build.refinement)
+            connect = team.content.weapons.get(character.build.weapon)
+            if connect:                           # missing only with ignore_missing in the team file
+                connect(self, character, character.build.refinement)
             for name, pieces in character.build.sets.items():
-                SETS[name](self, character, pieces)
+                team.content.sets[name](self, character, pieces)
         self._resonance()
         for character in self.characters:
             character.start()
+        team_buffs(self, team.buffs)
         self.on("damage", self._energy_from_attacks)
         self.on("swap", self._reset_energy_chances)
         if fight.clear_particles:
@@ -533,17 +460,21 @@ class Sim:
         """The 'Hexerei: Secret Rite' bonus needs two Hexerei characters."""
         return sum(c.hexerei for c in self.characters) >= 2
 
+    @property
+    def shielded(self):
+        return self.shield_until > self.now
+
+    def shield(self, duration):
+        """The active character is protected by a shield. How much it absorbs is not modelled."""
+        self.shield_until = max(self.shield_until, self.now + duration)
+
     def _resonance(self):
         elements = [c.element for c in self.characters]
-        if len(elements) == 4 and elements.count("pyro") >= 2:
-            for character in self.characters:
-                character.buff("Pyro Resonance", FOREVER, {"atk%": 0.25})
-        if len(elements) == 4 and elements.count("anemo") >= 2:
-            for character in self.characters:
-                character.buff("Anemo Resonance", FOREVER, {"cdr": 0.05, "stamina%": -0.15})
-        for element in ("hydro", "electro", "cryo", "geo", "dendro"):
-            if len(elements) == 4 and elements.count(element) >= 2:
-                raise UnsupportedMechanic(f"{element} resonance is not implemented")
+        if len(elements) < 4:
+            return
+        for element in set(elements):
+            if elements.count(element) >= 2:
+                RESONANCES[element](self)
 
     # --- energy ------------------------------------------------------------------------
 
@@ -596,26 +527,40 @@ class Sim:
         else:
             self.after(delay, land)
 
+    def _add_hit_buffs(self, hit):
+        """Add the buffs that only count for certain hits."""
+        for buff in hit.owner.buffs.values():
+            if buff.applies and buff.until > self.now and buff.applies(hit):
+                stats = buff.stats() if callable(buff.stats) else buff.stats
+                for name, value in (stats or {}).items():
+                    hit.extra[name] = hit.extra.get(name, 0.0) + value
+        for name, value in hit.extra.items():
+            hit.stats[name] = hit.stats.get(name, 0.0) + value
+
     def _land(self, hit):
         enemy, owner = self.enemy, hit.owner
         hit.stats = dict(hit.stats)
+        if hit.element == "physical" and hit.tag in TALENT_TAGS and owner.infusions:
+            hit.element = owner.infusion(hit.tag) or "physical"
+        if hit.blunt is None:
+            hit.blunt = owner.weapon_type == "claymore" and hit.tag in ("normal", "charge", "plunge")
         deals_damage = enemy.passes_icd(hit, 2)
         if deals_damage:
             self.emit("hit", hit)
-        if hit.tag != "swirl":
-            for buff in owner.buffs.values():
-                if buff.applies and buff.until > self.now and buff.applies(hit):
-                    stats = buff.stats() if callable(buff.stats) else buff.stats
-                    for name, value in (stats or {}).items():
-                        hit.stats[name] = hit.stats.get(name, 0.0) + value
+        if hit.kind != "reaction":
+            self._add_hit_buffs(hit)
+        enemy.shatter(hit)
 
         if hit.gauge > 0:
+            if self.special.cores and hit.element in ("pyro", "electro") and not hit.single:
+                self.special.touch_cores(owner, hit.element)
             hit.gauge *= enemy.passes_icd(hit, 1)
             if hit.gauge > 0 and hit.element != "physical":
+                self.special.record(hit)
                 enemy.react(hit)
 
-        amount, details = self._amount(hit)
-        amount *= deals_damage
+        hit.amount, details = self._amount(hit)
+        hit.amount *= deals_damage
 
         freeze = hit.hitlag * 60 + (3.6 if hit.heavy_target else 0)
         if freeze > 0:
@@ -623,14 +568,15 @@ class Sim:
 
         def settle():
             key = (owner.name, hit.name)
-            self.damage[key] += amount
+            self.damage[key] += hit.amount
             self.hits[key] += 1
             if self.log is not None:
                 self.log.append({"time": round(self.now / 60, 3), "character": owner.name,
                                  "ability": hit.name, "element": hit.element,
-                                 "damage": round(amount, 1), "reaction": hit.reaction, **details})
-            if hit.gauge > 0 and not hit.reaction:
-                enemy.attach(hit)
+                                 "damage": round(hit.amount, 1),
+                                 "reaction": " + ".join(hit.reactions), **details})
+            if hit.gauge > 0 and not hit.reacted and hit.element not in ("anemo", "geo", "physical"):
+                enemy.attach(hit.element, hit.gauge, owner.name)
             self.emit("damage", hit)
             for callback in hit.on_damage:
                 callback(hit)
@@ -639,27 +585,100 @@ class Sim:
         if freeze > 0:
             owner.freeze(math.ceil(freeze * (1 - hit.hitlag_factor)))
 
+    def _crit(self, stats):
+        rate, crit_damage = min(max(stats.get("cr", 0), 0), 1), stats.get("cd", 0)
+        if self.random_crits:
+            return 1 + crit_damage if self.rng.random() < rate else 1.0
+        return formulas.crit_multiplier(rate, crit_damage)
+
     def _amount(self, hit):
         """The damage formula for one hit, and its parts for the log."""
-        stats, owner = hit.stats, hit.owner
-        atk = owner.base_atk * (1 + stats.get("atk%", 0)) + stats.get("atk", 0)
-        bonus = stats.get(hit.element + "%", 0) + stats.get("dmg%", 0)
-        rate, crit_damage = min(max(stats.get("cr", 0), 0), 1), stats.get("cd", 0)
-        defense = defense_multiplier(owner.level, self.enemy.level, hit.ignore_def)
-        resistance = resistance_multiplier(self.enemy.resistance(hit.element))
-        if self.random_crits:
-            crit = 1 + crit_damage if self.rng.random() < rate else 1.0
+        stats, owner, enemy = hit.stats, hit.owner, self.enemy
+        resistance = formulas.resistance_multiplier(enemy.resistance(hit.element))
+        flat = hit.flat if hit.kind == "reaction" else hit.flat + stats.get("flat dmg", 0)
+        scaling = bonus = 0.0
+        crit = defense = reaction = 1.0
+        if hit.kind == "reaction":
+            amount = flat * resistance
         else:
-            crit = 1 + rate * crit_damage
-        amount = (hit.multiplier * atk + hit.flat) * (1 + bonus) * crit * defense * resistance
+            scaling, crit = owner.total(hit.scaling, stats), self._crit(stats)
+            if hit.kind == "direct":
+                reaction, base, elevation = self._stellar_parts(hit)
+                amount = (hit.multiplier * scaling * (1 + base) * reaction + flat) * (1 + elevation)
+            else:
+                bonus = stats.get(hit.element + "%", 0) + stats.get("dmg%", 0)
+                defense = formulas.defense_multiplier(
+                    owner.level, enemy.level, hit.ignore_def + stats.get("ignore def%", 0),
+                    enemy.def_reduction)
+                if hit.amplify != 1:
+                    name = next(r for r in hit.reactions if r in ("vaporize", "melt")) + "%"
+                    reaction = hit.amplify * (
+                        1 + formulas.amplifying_bonus(stats.get("em", 0)) + owner.stat(name)
+                        + hit.extra.get(name, 0))
+                amount = ((hit.multiplier * scaling * (1 + stats.get("base%", 0)) + flat)
+                          * (1 + bonus) * defense * reaction * (1 + stats.get("elevation", 0)))
+            amount *= crit * resistance
         if self.log is None:
             return amount, None
         return amount, {
-            "talent %": round(hit.multiplier * 100, 2), "ATK": round(atk, 1),
-            "flat damage": round(hit.flat, 1), "DMG bonus %": round(bonus * 100, 1),
-            "CRIT rate %": round(rate * 100, 1), "CRIT DMG %": round(crit_damage * 100, 1),
-            "crit multiplier": round(crit, 4), "DEF multiplier": round(defense, 4),
+            "talent %": round(hit.multiplier * 100, 2), "scales with": hit.scaling.upper(),
+            "stat": round(scaling, 1), "flat damage": round(flat, 1),
+            "DMG bonus %": round(bonus * 100, 1),
+            "CRIT rate %": round(stats.get("cr", 0) * 100, 1),
+            "CRIT DMG %": round(stats.get("cd", 0) * 100, 1), "crit multiplier": round(crit, 4),
+            "reaction multiplier": round(reaction, 4), "DEF multiplier": round(defense, 4),
             "RES multiplier": round(resistance, 4)}
+
+    # --- reaction damage -------------------------------------------------------------------
+
+    def _stellar_parts(self, hit):
+        """(reaction multiplier with EM and bonuses, Base DMG Bonus, elevation) for a hit of
+        Stellar or Lunar damage. Buffs can name the reaction or the family: "stellar%"."""
+        family = hit.tag.split("-")[0]
+
+        def bonus(suffix):
+            return hit.stats.get(hit.tag + suffix, 0) + hit.stats.get(family + suffix, 0)
+        table = formulas.DIRECT if hit.kind == "direct" else formulas.TEAM_REACTION
+        multiplier = table[hit.tag]
+        if hit.kind == "direct" and hit.tag == "stellar-conduct":
+            multiplier = self.special.conduct_multiplier(hit.owner)
+        multiplier *= 1 + formulas.stellar_bonus(hit.stats.get("em", 0)) + bonus("%")
+        return multiplier, bonus(" base%"), bonus(" elevation")
+
+    def transformative_hit(self, name, owner, element=None, gauge=0):
+        """A reaction's own damage, from the stats of whoever triggered it."""
+        _, own_element, group = formulas.TRANSFORMATIVE[name]
+        element = element or own_element
+        label = name.title() + (f" ({element})" if name == "swirl" else "")
+        hit = Hit(owner, label, element, tag=name, kind="reaction", gauge=gauge, blunt=False,
+                  icd=label, icd_group=group, stats={})
+        self._add_hit_buffs(hit)
+        bonus = owner.stat(name + "%") + hit.extra.get(name + "%", 0)
+        hit.flat = formulas.transformative_damage(name, owner.level, owner.stat("em"), bonus)
+        return hit
+
+    def transformative(self, name, owner, delay, element=None):
+        self.hit(self.transformative_hit(name, owner, element), delay)
+
+    def team_reaction(self, name, tag, element, owner, contributors, multiplier, gauge=0, on_damage=()):
+        """Stellar and Lunar reaction damage, which everyone involved contributes to."""
+        contributions = []
+        for character in self.characters:
+            if character.name not in contributors:
+                continue
+            part = Hit(character, name, element, tag=tag, kind="contribution", stats=character.snapshot())
+            self._add_hit_buffs(part)
+            reaction, base, elevation = self._stellar_parts(part)
+            level = formulas.LEVEL_DAMAGE[character.level - 1]
+            contributions.append((level * reaction * (1 + base) * (1 + elevation) * multiplier,
+                                  min(max(part.stats.get("cr", 0), 0), 1), part.stats.get("cd", 0)))
+        if self.random_crits:
+            amount = formulas.team_reaction_damage(
+                [part * (1 + cd if self.rng.random() < rate else 1) for part, rate, cd in contributions])
+        else:
+            amount = formulas.average_team_reaction(contributions)
+        self.hit(Hit(owner, name, element, tag=tag, kind="reaction", gauge=gauge, flat=amount,
+                     blunt=False, stats={}, on_damage=on_damage))
 
     # --- the clock and player input ------------------------------------------------------
 
@@ -731,14 +750,15 @@ class Sim:
             self.actions.append((self.now, character.name, kind))
             self.action, self.state = Action("W", {"*": frames}, frames, frames), "idle"
             return True
-        kind = kind[0]                            # "C!" is pressed like any Charged Attack
+        hold, kind = kind == "Eh", kind[0]        # "C!" is pressed like any Charged Attack
         if kind == "C":
             self.stamina -= character.stamina_cost()
             self.last_stamina_use = self.now      # even a free one pauses regeneration, as in gcsim
         self.emit("action", character, kind)
-        method = {"N": character.attack, "C": character.charge,
-                  "E": character.skill, "Q": character.burst}[kind]
-        self.actions.append((self.now, character.name, kind))
+        method = {"N": character.attack, "C": character.charge, "D": character.dash,
+                  "E": character.hold_skill if hold else character.skill,
+                  "Q": character.burst}[kind]
+        self.actions.append((self.now, character.name, "Eh" if hold else kind))
         self.action = method()
         self.state = kind
         if kind != "N":
@@ -757,3 +777,67 @@ class Sim:
             self.emit("swap", previous, character)
         self.action = Action("swap", {"*": delay}, delay, delay, on_time=[(delay, arrive)])
         self.state = "swap"
+
+
+# --- Elemental Resonance: what two characters of one element give a full team -------------------
+
+def _everyone(name, stats, **options):
+    def apply(sim):
+        for character in sim.characters:
+            character.buff(name, FOREVER, stats, **options)
+    return apply
+
+
+def _cryo_resonance(sim):
+    _everyone("Cryo Resonance", {"cr": 0.15},
+              applies=lambda hit: sim.enemy.affected_by("cryo"))(sim)
+
+
+def _electro_resonance(sim):
+    triggers = {"overload", "superconduct", "stellar-conduct", "electro-charged", "lunar-charged",
+                "quicken", "aggravate"}
+    last = -300
+
+    def give_particle():
+        nonlocal last
+        if sim.now - last >= 300:
+            last = sim.now
+            sim.particles(1, "electro", 0)
+    sim.on("reaction", lambda name, hit: name in triggers and give_particle())
+    sim.on("core", lambda name, owner: name == "hyperbloom" and give_particle())
+
+
+def _geo_resonance(sim):
+    def applies(hit):
+        return sim.shielded and hit.owner is sim.active
+
+    def on_damage(hit):
+        if applies(hit):
+            sim.enemy.lower_res("Geo Resonance", "geo", 0.20, 15 * 60)
+    _everyone("Geo Resonance", {"dmg%": 0.15}, applies=applies)(sim)
+    sim.on("damage", on_damage)
+
+
+def _dendro_resonance(sim):
+    _everyone("Dendro Resonance", {"em": 50})(sim)
+
+    def share(buff):
+        for character in sim.characters:
+            character.buff(f"Dendro Resonance +{buff}", 6 * 60, {"em": buff})
+
+    def on_reaction(name, hit):
+        if name in ("burning", "quicken", "bloom", "lunar-bloom"):
+            share(30)
+        elif name in ("aggravate", "spread"):
+            share(20)
+    sim.on("reaction", on_reaction)
+    sim.on("core", lambda name, owner: share(20))
+
+
+RESONANCES = {
+    "pyro": _everyone("Pyro Resonance", {"atk%": 0.25}),
+    "hydro": _everyone("Hydro Resonance", {"hp%": 0.25}),
+    "anemo": _everyone("Anemo Resonance", {"cdr": 0.05, "stamina%": -0.15}),
+    "cryo": _cryo_resonance, "electro": _electro_resonance, "geo": _geo_resonance,
+    "dendro": _dendro_resonance,
+}

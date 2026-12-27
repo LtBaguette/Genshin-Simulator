@@ -1,6 +1,8 @@
 """The rotation: a list of lines such as "durin E E Q", repeated until time runs out.
 
   N C E Q     Normal Attack, Charged Attack, Elemental Skill, Elemental Burst
+  Eh          hold the Elemental Skill
+  D           dash, mostly to cut an animation short
   N3          three Normal Attacks in a row
   C!          the empowered Charged Attack only (Varka's Azure Devour), never the normal one
   W30         wait 30 frames (0.5 s), for example to catch energy particles
@@ -13,23 +15,22 @@ shows how long was spent waiting.
 """
 import re
 
-TOKEN = re.compile(r"(C!|[NCEQW])(\d*)(\??)")
+from .errors import RotationError
 
-
-class RotationError(Exception):
-    pass
+TOKEN = re.compile(r"(C!|Eh|[NCEQDW])(\d*)(\??)")
 
 
 class Rotation:
-    def __init__(self, lines, names):
+    def __init__(self, lines, names, aliases=None):
+        self.aliases = aliases or {}
         if not lines:
             raise RotationError("the team file has no rotation")
         self.lines = [self._parse(line, names) for line in lines]
         self.first_character = self.lines[0][0]
 
-    @staticmethod
-    def _parse(line, names):
+    def _parse(self, line, names):
         name, _, rest = line.strip().partition(" ")
+        name = self.aliases.get(name, name)
         if name not in names:
             raise RotationError(f"rotation line {line!r}: {name!r} is not in the team")
         status = None

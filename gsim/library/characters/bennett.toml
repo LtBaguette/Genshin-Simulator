@@ -1,0 +1,66 @@
+# Bennett. The numbers after "at" and in "cancels" are frames (60 per second).
+first_attack_delay = 7
+constellations = 6
+particle_delay = 80
+notes = "Healing is not simulated. C2 needs HP below 70%, so it never applies. Holding E is not included."
+normal = [
+    { hits = [{ at = 13, talent = 1, hitlag = 0.03, heavy = true }], cancels = { N = 20, D = 13, swap = 13, E = 13, Q = 13, other = 33 } },
+    { hits = [{ at = 9, talent = 2, hitlag = 0.03, heavy = true }], cancels = { N = 17, D = 9, swap = 9, E = 9, Q = 9, other = 27 } },
+    { hits = [{ at = 13, talent = 3, hitlag = 0.06, heavy = true }], cancels = { N = 37, D = 13, swap = 13, E = 13, Q = 13, other = 46 } },
+    { hits = [{ at = 25, talent = 4, hitlag = 0.09, heavy = true }], cancels = { N = 44, D = 25, swap = 25, E = 25, Q = 25, other = 48 } },
+    { hits = [{ at = 24, talent = 5, hitlag = 0.12, heavy = true }], cancels = { D = 24, swap = 24, E = 24, Q = 24, other = 60 } },
+]
+
+[charge]
+hits = [{ at = 10, talent = 6, icd = "normal" }, { at = 21, talent = 7, icd = "normal" }]
+cancels = { E = 41, Q = 41, D = 21, swap = 44, other = 55 }
+
+[skill]
+cooldown = 4                                       # 5 s, less 20% from his first passive
+cooldown_while = { "Inspiration Field" = 2 }       # and half that inside his own field
+cooldown_from = 14
+hits = [{ name = "Passion Overload", at = 16, talent = 1, gauge = 2, hitlag = 0.09, heavy = true, particles = 2.25 }]
+cancels = { D = 22, swap = 41, other = 42 }
+
+[burst]
+cooldown = 15
+cooldown_from = 34
+drain = 36
+hits = [{ name = "Fantastic Voyage", at = 37, talent = 1, gauge = 2 }]
+cancels = { swap = 51, other = 53 }
+
+# The field gives its buff to whoever is on the field, once a second.
+[[effects]]
+name = "Inspiration Field"
+when = "Q"
+to = "active"
+delay = "34f"
+every = 1
+times = 13
+seconds = "126f"
+stats = { atk = "burst.4" }
+of = "base atk"
+
+[[effects]]
+name = "Grand Expectation (C1)"
+c = 1
+when = "Q"
+to = "active"
+delay = "34f"
+every = 1
+times = 13
+seconds = "126f"
+stats = { atk = 0.2 }
+of = "base atk"
+
+[[effects]]
+name = "Fire Ventures With Me (C6)"
+c = 6
+when = "Q"
+to = "active"
+delay = "34f"
+every = 1
+times = 13
+seconds = "126f"
+stats = { "pyro%" = 15 }
+infuse = "pyro"

@@ -1,0 +1,77 @@
+# Collei
+constellations = 6
+levels_at = [3, 5]
+first_attack_delay = 11
+notes = "Assumes Dendro reactions keep happening, so her passives always extend her attacks to the maximum. Aimed Shots are not included."
+normal = [
+    { hits = [{ at = 26, talent = 1, single = true }], cancels = { D = 16, swap = 16, E = 16, Q = 16, other = 24 } },
+    { hits = [{ at = 24, talent = 2, single = true }], cancels = { D = 14, swap = 14, E = 14, Q = 14, other = 25 } },
+    { hits = [{ at = 32, talent = 3, single = true }], cancels = { D = 22, swap = 22, E = 22, Q = 22, other = 43 } },
+    { hits = [{ at = 42, talent = 4, single = true }], cancels = { D = 32, swap = 32, E = 32, Q = 32, other = 65 } },
+]
+
+[skill]
+cooldown = 12
+cooldown_from = 20
+hits = [
+    { name = "Floral Brush", at = 34, snapshot = 20, talent = 1, particles = 3, particle_wait = 3 },
+    { name = "Floral Brush", at = 138, snapshot = 20, talent = 1 },
+]
+cancels = { N = 65, E = 67, D = 54, swap = 66, other = 68 }
+
+[burst]
+cooldown = 15
+drain = 7
+hits = [{ name = "Trump-Card Kitty (explosion)", at = 25, talent = 1, icd = "burst", icd_group = { seconds = 3, applies = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } }]
+cancels = { N = 65, swap = 66, other = 67 }
+
+[[effects]]
+name = "Trump-Card Kitty (leap)"
+when = "Q"
+snapshot = "25f"
+delay = "68f"
+every = "30f"
+times = 18
+hits = [{ talent = 2, icd = "burst", icd_group = { seconds = 3, applies = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } }]
+
+[[effects]]
+name = "Floral Sidewinder"
+before_c = 2
+when = "E"
+snapshot = "157f"
+delay = "243f"
+every = "89f"
+times = 2
+hits = [{ percent = 40, icd = "sprout" }]
+
+[[effects]]
+name = "Floral Sidewinder"
+c = 2
+when = "E"
+snapshot = "157f"
+delay = "243f"
+every = "89f"
+times = 4
+hits = [{ percent = 40, icd = "sprout" }]
+
+[[effects]]
+name = "Through Hill and Copse (C1)"
+c = 1
+while = "off field"
+stats = { er = 20 }
+
+[[effects]]
+name = "Gift of the Woods (C4)"
+c = 4
+when = "Q"
+to = "others"
+seconds = 12
+stats = { em = 60 }
+
+[[effects]]
+name = "Forest of Falling Arrows (C6)"
+c = 6
+when = "E"
+snapshot = "34f"
+delay = "56f"
+hits = [{ percent = 200, tag = "other" }]

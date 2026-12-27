@@ -25,6 +25,7 @@ class Varka(Character):
     name, element, weapon_type = "varka", "anemo", "claymore"
     energy_cost, normal_hits = 60, 5
     implemented_constellations = 2
+    first_attack_delay = 21
     hexerei = True
 
     def start(self):
@@ -48,10 +49,15 @@ class Varka(Character):
         self.buff("Azure Fang's Oath", FOREVER, self._oath_bonus,
                   applies=lambda hit: hit.special or hit.tag in ("normal", "charge"))
         sim.on("swirl", self._on_swirl)
+        sim.on("swap", self._on_swap)
 
     def _refresh_dawn_bonus(self):
         self.dawn_bonus = min(self.atk(conversions=False) / 1000 * 0.10, 0.25)
         self.after(60, self._refresh_dawn_bonus)
+
+    def _on_swap(self, old, new):
+        if old is self:                                # Sturm und Drang ends when he leaves the field
+            self.statuses.pop("sturm", None)
 
     def _on_swirl(self, hit, element):
         if hit.owner.once_every("Azure Fang's Oath wait", 60):
