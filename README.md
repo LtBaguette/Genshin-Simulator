@@ -18,6 +18,8 @@ python -m gsim teams/varka-durin-prune-nicole.toml
 
 `python -m gsim --list` shows everything it supports.
 
+The website with the results is in [frontend/](frontend/). Open `frontend/index.html` to see it.
+
 ## Supported so far
 - **Characters:** Bennett, Collei, Durin (C1), Fischl, Hu Tao (C5), Kaeya, Mona (C3), Nicole (C0), Odette,
   Pingmo (C0, 7.4 beta only), Prune, Sucrose, Varka (C2), Xiangling, Xingqiu, Yelan (C0) and Zhongli (C0).
