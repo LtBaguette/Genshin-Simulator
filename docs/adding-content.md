@@ -80,13 +80,15 @@ Triggers:
 - `"hit"`, `"normal hit"`, `"charge hit"`, `"plunge hit"`, `"skill hit"`, `"burst hit"`, `"elemental hit"`,
   `"stellar hit"`: dealing damage
 - `"swap in"`, `"swap out"`, `"start"` (of the fight)
+- `"hp up"`, `"hp down"`: gaining or losing HP. `"healed"`, `"heals"`: being healed or healing someone, also at
+  full HP
 - `"reaction"` for any reaction, or a name: `vaporize melt overload superconduct electro-charged freeze shatter
   swirl crystallize burning bloom hyperbloom burgeon quicken aggravate spread stellar-conduct stellar-swirl
   lunar-charged lunar-crystallize lunar-bloom`
 - `"pyro swirl"` and so on: swirling that element
 
 Conditions: `"on field"`, `"off field"`, `"shielded"`, `"hexerei"`, `"energy full"`, `"energy empty"`,
-`"energy 40"` (at least 40), `"skill ready"`, `"melee"`, `"ranged"`, `"enemy pyro"` (affected by that element),
+`"energy 40"` (at least 40), `"hp above 70"`, `"hp below 50"`, `"skill ready"`, `"melee"`, `"ranged"`, `"enemy pyro"` (affected by that element),
 `"enemy frozen"`, `"enemy quicken"`, `"enemy burning"`, `"enemy superconducted"`, or the name of another effect
 in the same list. Put `not ` in front of any of them for the opposite.
 
@@ -95,6 +97,7 @@ in the same list. Put `not ` in front of any of them for the opposite.
 | Setting | Meaning |
 |---|---|
 | `to` | `"self"`, `"team"`, `"others"`, `"active"`, `"hexerei"`, an element, `"reacted element"` or a name |
+| `to_while` | Only those of `to` whose own HP fits: `"hp below 50"` or `"hp above 70"`. Checked at each repeat |
 | `stats` | The bonus. All stats are listed below |
 | `only` | Counts only for these attacks: `"normal"`, `"charge"`, `"plunge"`, `"skill"`, `"burst"` |
 | `elements` | Counts only for attacks of these elements |
@@ -105,6 +108,7 @@ in the same list. Put `not ` in front of any of them for the opposite.
 | `on_field` | `true`: counts only while its receiver is on the field |
 | `res`, `def` | Lowers the enemy's RES (`{ pyro = 20 }`, or `all`) or DEF |
 | `energy`, `particles` | Gives Energy, or creates particles |
+| `heal`, `drain` | Gives or takes HP. See below |
 | `infuse` | Turns Normal and Charged Attacks into this element |
 | `shield = true` | Counts as shielded for `seconds`. Its strength is not simulated |
 | `reduce_cooldown`, `reset_skill` | Takes seconds off the Skill cooldown, or ends it |
@@ -117,14 +121,59 @@ in the same list. Put `not ` in front of any of them for the opposite.
 
 **Stats**
 - Flat: `hp atk def em`, and `"flat dmg"`, which is added to an attack's damage
-- Percent: `hp% atk% def% er cr cd dmg% speed` (Normal ATK SPD), `cdr` (cooldown reduction), `healing%`,
-  `stamina%`, `ignore def%`
+- Percent: `hp% atk% def% er cr cd dmg% speed` (Normal ATK SPD), `cdr` (cooldown reduction), `healing%`
+  (Healing Bonus), `healing received%`, `stamina%`, `ignore def%`
 - DMG Bonus: `pyro%` and the other elements, `physical%`, `all elements%`, `own element%`
 - Reaction DMG Bonus: the reaction's name, as in `vaporize%`, `overload%` or `stellar-swirl%`
 - `base%` and `elevation` multiply the damage separately. For Stellar and Lunar reactions, write the
   reaction or the family in front: `"stellar base%"`, `"lunar-charged elevation"`
 
 A name with a `%` or a space needs quotes: `"atk%" = 20`.
+
+### HP
+
+Everyone starts with full HP, except Hu Tao, who starts at 50%. Enemies don't attack, so HP only goes down
+when an effect or a skill takes it.
+
+```toml
+# hp
+# Bennett's Skill costs him 20% of his current HP and gives him 30% ATK.
+[[buffs]]
+name = "Blood price"
+by = "bennett"
+when = "E"
+to = "self"
+seconds = 10
+drain = { percent = 20, of = "their current hp" }
+stats = { "atk%" = 30 }
+
+# 4 s later he heals everyone with 90% HP or less, by 5% of his Max HP + 800.
+[[buffs]]
+name = "Second wind"
+by = "bennett"
+when = "E"
+delay = 4
+to_while = "not hp above 90"
+heal = { percent = 5, of = "hp", flat = 800 }
+
+# 10% CRIT Rate each time his HP changes, up to twice.
+[[buffs]]
+name = "Restless"
+by = "bennett"
+when = ["hp up", "hp down"]
+to = "self"
+seconds = 5
+stacks = 2
+stats = { cr = 10 }
+```
+
+`heal` and `drain` are `percent` of something, plus `flat` HP. `of` is a stat of the character with the effect
+(`"hp"` for Max HP, `"atk"`, `"def"`, `"em"`), or `"their hp"` or `"their current hp"` for whoever is healed or
+drained. Without it, `heal` uses `"hp"` and `drain` uses `"their hp"`. Healing Bonus is added to `heal` and
+nothing goes above Max HP. Taking someone's last HP stops with an error.
+
+`"hp below 50"` is less than 50%, and `"not hp above 50"` is 50% or less. HP stays the same percentage when Max HP
+changes. An effect that heals or drains because HP changed needs a `cooldown`, or it would never stop.
 
 ### Hits
 
@@ -280,4 +329,6 @@ More settings:
 | `notes` | Shown in every report. Say here what is left out |
 
 Kits that need more than this can be written in Python. See `gsim/kits/` for examples.
+They use `healer.heal(target, amount)` and `character.lose_hp(amount)`, and can follow everyone's HP with
+`sim.on("hp", ...)` and `sim.on("heal", ...)`.
 [gcsim](https://gcsim.app) is a good check: `python tools/compare_gcsim.py <team> --gcsim <program>`.

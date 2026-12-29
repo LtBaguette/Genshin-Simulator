@@ -3,8 +3,8 @@
 E opens Paramita Papilio (status "paramita"): Max HP becomes ATK, her attacks turn Pyro, and
 Charged Attacks leave Blood Blossom on the enemy.
 
-Her own HP is followed, because she is stronger at 50% or less. She starts there, E takes 30% of
-what is left, and her burst heals her. Nothing else hurts or heals her.
+She is stronger at 50% HP or less. She starts there, E takes 30% of what is left, and her burst
+heals her. So can the rest of the team.
 
 The 7.4 betas change her a lot when the team has Accord, which Yelan can give. With C1, only the
 first three Charged Attacks of each Skill are strengthened, and most of that needs full stacks: four
@@ -36,11 +36,10 @@ class HuTao(Character):
     accord_sides = ("yang",)
     known_statuses = ("paramita",)
     start_hp = 0.5
-    notes = ("Starts at 50% HP, and only her own Skill and Burst change it. "
+    notes = ("Starts at 50% HP. Healing her above that makes her weaker. "
              "C4 needs a defeated enemy, so it does nothing. Jump cancels are not included.")
 
     def start(self):
-        self.hp_share = self.start_hp
         self.paramita_atk = 0.0
         self.sliding, self.slides = False, 0
         self.flutter_by = False
@@ -203,27 +202,30 @@ class HuTao(Character):
         self.umbra, self.charges = 0, 0
         self.flutter_by = True
         self.after(554, self._flutter_by)
-        self.hp_share *= 0.7
+        self.lose_hp(self.talent("skill", 1) * self.hp)
         # Knocks enemies back without damage, which is enough to pop Mona's bubble.
         self.sim.hit(Hit(self, "Guide to Afterlife (no damage)", "physical"), 14)
         self.sim.after(14, lambda: self.skill_cd.use(self.sim.now, 16 * 60))
         return Action("E", {"N": 29, "Q": 28, "D": 37, "*": 52}, 28, 52)
 
     def burst(self):
-        low = self.hp_share <= 0.5
-        damage, heal = (2, 4) if low else (1, 3)
+        stats = self.snapshot()
+
+        def land():                                    # her HP counts when it hits, not when it is cast
+            damage = 2 if self.hp_share <= 0.5 else 1
+            self.sim.hit(Hit(self, "Spirit Soother", "pyro", self.talent("burst", damage), tag="burst",
+                             gauge=2, stats=stats, on_damage=(landed,)))
 
         def landed(hit):
-            share = self.talent("burst", heal) * (1 + self.stat("healing%"))
+            share = self.talent("burst", 4 if self.hp_share <= 0.5 else 3)
             if self.accord:                            # double when it hits a single enemy
                 share *= 2
             if self.hp_share <= 0.5:
                 self.low_until = self.sim.now + 8 * 60
-            self.hp_share = min(1.0, self.hp_share + share)
+            self.heal(self, share * self.total("hp"))
             if self.constellation >= 2:
                 self._leave_blossom(hit)
-        self.sim.hit(Hit(self, "Spirit Soother", "pyro", self.talent("burst", damage), tag="burst",
-                         gauge=2, stats=self.snapshot(), on_damage=(landed,)), 66)
+        self.sim.after(66, land)
         self.sim.after(62, lambda: self.burst_cd.use(self.sim.now, 15 * 60))
         self.spend_energy(68)
         return Action("Q", {"N": 97, "E": 97, "swap": 95, "*": 98}, 95, 98)
