@@ -57,7 +57,7 @@ sets = { goldentroupe = 4 }
 sands = "atk%"
 goblet = "electro%"
 circlet = "cr"
-rolls = { cr = 8, cd = 8, "atk%" = 4 }
+rolls = { er = 6, cr = 6, cd = 8 }          # with less Energy Recharge her Burst comes too late
 
 [characters.mona]
 level = 90
