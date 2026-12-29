@@ -116,6 +116,8 @@ Each line is a character and their buttons. The list repeats until time runs out
 |---|---|
 | `N` `C` `E` `Q` | Normal Attack, Charged Attack, Skill, Burst |
 | `N3` | three Normal Attacks |
+| `D` `J` | dash, jump. Mostly to cut an animation short |
+| `J PL` `J PH` | jump, then a low or high Plunging Attack. See below |
 | `C!` | the empowered Charged Attack only (Varka's Azure Devour) |
 | `W30` | wait 30 frames (0.5 s) |
 | `Q?` | use it only if it is ready |
@@ -126,8 +128,26 @@ DPS is measured over complete rotations, so the fight length doesn't favour one 
 
 Without `?`, a character waits until the button is ready. The report shows how long was lost that way.
 
+**Plunging Attacks** need height. A normal jump is too low, except that tall characters can do `PL`. For
+everything else, someone has to give the status `high-jump`, as Xianyun's Burst does in the game. She is not
+included yet, but a team file can give it: this lasts 16 s after Yelan's Burst.
+
+```toml
+[[buffs]]
+name = "High jumps"
+by = "yelan"
+when = "Q"
+seconds = 16
+status = "high-jump"
+to = "team"
+```
+
+Then `"hutao while high-jump: N1 C J PH"` plunges as long as it lasts. After such a jump, `PL` or `PH` has to
+follow. Only Hu Tao has plunges so far. With other characters they stop with an error.
+
 Optional `[fight]` settings: `duration`, `enemy_level`, `enemy_res`, `swap_delay` and `human_delay`
-(frames, for imperfect play), and `clear_particles_every` (seconds, or `false` for none).
+(frames, for imperfect play), `clear_particles_every` (seconds, or `false` for none), and `plunge_collision`
+(`true` if characters also hit the enemy on the way down, which works best on large ones).
 
 ## Stellar reactions
 They exist only with someone in the party who turns them on, such as Odette. Nobody has to turn
@@ -171,6 +191,7 @@ Compared with [gcsim](https://gcsim.app) v2.52.1, total DPS of each team:
 | Hu Tao, Yelan, Xingqiu with Zhongli, Sucrose or Xilonen | less than 1% |
 | Hu Tao, Yelan, Mona, Nicole | about 1% or less |
 | Hu Tao, Furina, Yelan, Jean | less than 1% |
+| Hu Tao plunging, alone for 15 s | about 1% or less |
 | Varka, Prune, Odette, Kaeya (Stellar Swirl) | +5% |
 | Odette, Fischl, Kaeya, Sucrose (Stellar-Conduct) | −5% |
 

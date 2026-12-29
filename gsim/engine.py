@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 
 from . import formulas, nightsoul
 from .enemy import Enemy
-from .errors import UnsupportedMechanic
+from .errors import RotationError, UnsupportedMechanic
 from .special import Special
 from .timeline import Timeline
 
@@ -20,6 +20,7 @@ FOREVER = math.inf
 
 TALENT_TAGS = {"normal", "charge", "plunge", "skill", "burst"}
 LIYUE = {"hutao", "pingmo", "xiangling", "xingqiu", "yelan", "zhongli"}      # of those we have
+PLUNGES = {"PL": "a low Plunging Attack", "PH": "a high Plunging Attack"}
 STELLAR_TAGS = {"stellar-conduct", "stellar-swirl"}
 
 
@@ -117,7 +118,7 @@ class Hit:
     stats: dict | None = None        # the attacker's stats, filled in when snapshotted
     scaling: str = "atk"             # atk, hp, def or em
     kind: str = "talent"
-    blunt: bool | None = None        # shatters Frozen. None: claymore Normal and Charged Attacks
+    blunt: bool | None = None        # shatters Frozen. None: plunges, and claymore attacks
     single: bool = False             # can't reach Dendro Cores next to the target
     extra: dict = field(default_factory=dict)           # stats from buffs limited to such hits
     amplify: float = 1.0             # Vaporize or Melt
@@ -145,6 +146,8 @@ class Action:
     def cancel_frame(self, following):
         if callable(self.cancels):
             return self.cancels(following)
+        if following == "J" and "J" not in self.cancels:
+            following = "D"                            # jumps and dashes cut animations equally short
         return self.cancels.get(following, self.cancels["*"])
 
 
@@ -161,6 +164,10 @@ class Character:
     particle_delay = 100             # frames until dropped particles arrive
     first_attack_delay = 0           # frames until the first Normal Attack of a string calls sword waves
     known_statuses = ()              # statuses that TOML effects may name in "while"
+    # The frames of a jump at which plunges work, such as {"PL": 5, "PH": 9}. Only tall characters can
+    # plunge from a normal jump. A high jump needs the status "high-jump", which others have to give.
+    normal_jump, high_jump = {}, {}
+    airborne = {}                    # the plunges the current jump allows
     enables = ()                     # reactions this character unlocks, such as "stellar"
     start_hp = 1.0                   # share of Max HP at the start of the fight
 
@@ -389,6 +396,11 @@ class Character:
             return "stamina"
         if kind == "D" and self.dash_locked and now < self.dash_cd_end:
             return "cooldown"
+        if kind[0] == "P":
+            if kind not in {**self.normal_jump, **self.high_jump}:
+                self._missing(PLUNGES[kind])
+            if self.sim.active is not self or self.sim.state != "J" or kind not in self.airborne:
+                return "height"
         return None
 
     def empowered_charge_ready(self):
@@ -434,7 +446,19 @@ class Character:
             self.sim.last_stamina_use = self.sim.now
         self._cool_down_dash()
         self.sim.after(self.build.dash - 1, pay)
-        return Action("D", {"*": self.build.dash}, self.build.dash, self.build.dash)
+        length, jump = self.build.dash, self.build.dash_jump
+        return Action("D", {"J": jump, "*": length}, jump if self.sim.next_button == "J" else length, length)
+
+    def jump(self):
+        high = self.has_status("high-jump")
+        if high and not self.high_jump:
+            self._missing("a Plunging Attack from a high jump")
+        self.airborne = self.high_jump if high else self.normal_jump
+        length = FOREVER if high else self.build.jump  # how long falling takes is not known
+        return Action("J", {**self.airborne, "*": length}, min([length, *self.airborne.values()]), length)
+
+    def plunge(self, kind):
+        self._missing(PLUNGES[kind])
 
     def hold_skill(self):
         self._missing("holding the Elemental Skill")
@@ -480,6 +504,7 @@ class Sim:
         self.enabled = {name for c in self.characters for name in c.enables} | set(fight.enable)
         self.active = self.by_name[team.rotation.first_character]
         self.action, self.state = None, "idle"
+        self.next_button = None                   # what follows the current action in its line, if anything
         self.swap_ready = 0
         self.last_energy_proc = -FOREVER
 
@@ -621,7 +646,7 @@ class Sim:
         if hit.element == "physical" and hit.tag in TALENT_TAGS and owner.infusions:
             hit.element = owner.infusion(hit.tag) or "physical"
         if hit.blunt is None:
-            hit.blunt = owner.weapon_type == "claymore" and hit.tag in ("normal", "charge", "plunge")
+            hit.blunt = hit.tag == "plunge" or owner.weapon_type == "claymore" and hit.tag in ("normal", "charge")
         deals_damage = enemy.passes_icd(hit, 2)
         if deals_damage:
             self.emit("hit", hit)
@@ -807,10 +832,17 @@ class Sim:
             return action.elapsed >= action.cancel_frame(kind[0]) + wait
         if self.active.frozen > 0 and action.kind != "swap":
             return False
-        return action.passed >= action.cancel_frame("swap" if kind[0] in "sW" else kind[0]) + wait
+        button = "swap" if kind[0] in "sW" else kind if kind in PLUNGES else kind[0]
+        return action.passed >= action.cancel_frame(button) + wait
 
     def _try(self, character, kind):
         """Start the action, or the swap it needs first. True once the action itself started."""
+        if self.state == "J" and self.action.length == FOREVER and (
+                character is not self.active or kind not in character.airborne):
+            if kind in PLUNGES:
+                character._missing(PLUNGES[kind])
+            raise UnsupportedMechanic(f"{self.active.name}: only a Plunging Attack can follow a high jump. "
+                                      "Landing without one is not modelled")
         if character is not self.active:
             if not self._animation_allows("swap"):
                 return False
@@ -822,6 +854,10 @@ class Sim:
         if not self._animation_allows(kind):
             return False
         reason = character.why_not_ready(kind)
+        if reason == "height":
+            raise RotationError(f"{character.name} can't use {kind} here. It has to follow J, and a normal jump "
+                                "is only high enough for PL by tall characters. For anything else, someone "
+                                "has to give the status 'high-jump', as Xianyun's Burst does")
         if reason:
             self.waits[character.name, kind, reason] += 1
             return False
@@ -831,15 +867,15 @@ class Sim:
             self.actions.append((self.now, character.name, kind))
             self.action, self.state = Action("W", {"*": frames}, frames, frames), "idle"
             return True
-        hold, kind = kind == "Eh", kind[0]        # "C!" is pressed like any Charged Attack
+        full, hold, kind = kind, kind == "Eh", kind[0]         # "C!" is pressed like any Charged Attack
         if kind == "C":
             self.stamina -= character.stamina_cost()
             self.last_stamina_use = self.now      # even a free one pauses regeneration, as in gcsim
         self.emit("action", character, kind)
         method = {"N": character.attack, "C": character.charge, "D": character.dash,
                   "E": character.hold_skill if hold else character.skill,
-                  "Q": character.burst}[kind]
-        self.actions.append((self.now, character.name, "Eh" if hold else kind))
+                  "Q": character.burst, "J": character.jump, "P": lambda: character.plunge(full)}[kind]
+        self.actions.append((self.now, character.name, "Eh" if hold else full if kind == "P" else kind))
         self.action = method()
         self.state = kind
         if kind != "N":

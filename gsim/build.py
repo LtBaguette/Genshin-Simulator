@@ -69,6 +69,8 @@ class Build:
     main_stats: dict = field(default_factory=dict)
     substats: dict = field(default_factory=dict)
     dash: int = 20                   # frames
+    jump: int = 31
+    dash_jump: int = 4               # frame of a dash at which a jump works
     notes: str = ""                  # what the simulation leaves out for this character
 
 
@@ -83,6 +85,7 @@ class Fight:
     freezable: bool = True
     shielded: bool = False
     enable: tuple = ()
+    plunge_collision: bool = False
 
 
 @dataclass
@@ -243,13 +246,14 @@ def read_build(name, table, warnings, content=None, collection=None, used=None, 
         base = {"hp": own["hp"], "attack": own["atk"], "defense": own["def"]}
         for stat, value in own.get("stats", {}).items():
             add(stats, stat, as_fraction(stat, value))
-        talent_data, dash = {}, 20
+        talent_data, moves = {}, {}
     else:
         facts = content.character_facts[name]
         base, step = base_numbers(facts, CHARACTER_CURVES, level, table.get("ascended", True), name)
         if step.get("specialized"):
             add(stats, SPECIALIZED[facts["specialized"]], step["specialized"])
-        talent_data, dash = content.talents[name], facts["dash"]
+        talent_data = content.talents[name]
+        moves = {move: facts[move] for move in ("dash", "jump", "dash_jump")}
 
     weapon, refinement, weapon_level, weapon_atk, extra = read_weapon(
         name, table.get("weapon", {}), kit, content, ignore_missing, warnings)
@@ -286,12 +290,12 @@ def read_build(name, table, warnings, content=None, collection=None, used=None, 
         add(stats, stat, value)
     return Build(name, level, constellation, talents, talent_data, weapon, refinement,
                  base["attack"] + weapon_atk, base["hp"], base["defense"], stats, sets, weapon_level,
-                 artifact_stats, mains, subs, dash, getattr(kit, "notes", ""))
+                 artifact_stats, mains, subs, notes=getattr(kit, "notes", ""), **moves)
 
 
 def read_fight(table):
     check_keys(table, {"duration", "enemy_level", "enemy_res", "swap_delay", "human_delay",
-                       "clear_particles_every", "freezable", "shielded", "enable"}, "fight")
+                       "clear_particles_every", "freezable", "shielded", "enable", "plunge_collision"}, "fight")
     given = table.get("enemy_res", 10)
     if isinstance(given, dict):
         check_keys(given, {*ELEMENTS, "other"}, "fight enemy_res")
@@ -305,7 +309,8 @@ def read_fight(table):
     return Fight(round(table.get("duration", 200) * 60), table.get("enemy_level", 100), resistances,
                  table.get("swap_delay", 12), table.get("human_delay", 0),
                  tuple(round(s * 60) for s in every) if every else None,
-                 table.get("freezable", True), table.get("shielded", False), tuple(enable))
+                 table.get("freezable", True), table.get("shielded", False), tuple(enable),
+                 table.get("plunge_collision", False))
 
 
 def merge(base, changes):

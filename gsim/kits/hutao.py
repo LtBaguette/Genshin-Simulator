@@ -21,7 +21,16 @@ NORMAL_NEXT = [{"N": 14, "C": 20}, {"N": 12, "C": 16}, {"N": 26, "C": 23}, {"N":
                {"N": 37, "C": 48}, {"N": 72, "C": 72}]
 NORMAL_LENGTHS = [20, 16, 26, 31, 48, 72]
 DASH_AFTER_CHARGE = [1, 4, 2, 3, 3, 3]      # by the Normal Attack before the Charged Attack
+JUMP_AFTER_CHARGE = [2, 5, 2, 3, 3, 3]
 SLIDE = 108                                 # Paramita Papilio can't run out during a Charged Attack
+
+# Plunging Attacks out of and in Paramita Papilio: when they land, and what can follow when. The game has
+# her Skill on cooldown during Paramita Papilio, so its frame there is a guess.
+PLUNGES = {"PL": ("Low Plunge", 11, (44, {"N": 58, "E": 59, "Q": 59, "J": 74, "swap": 61, "*": 75}),
+                  (45, {"N": 58, "E": 58, "Q": 58, "swap": 61, "*": 75})),
+           "PH": ("High Plunge", 12, (45, {"N": 59, "E": 60, "Q": 60, "swap": 64, "*": 76}),
+                  (46, {"N": 60, "E": 60, "Q": 59, "swap": 63, "*": 77}))}
+PLUNGE_COLLISION = (38, 39)
 
 # With Accord, in Paramita Papilio. The last three are for C1.
 ACCORD = {"7.4 beta 1": {"normal": 1.75, "charge": 1.10, "bonus": 0.33, "stacks": 4, "full": 3.8},
@@ -35,9 +44,10 @@ class HuTao(Character):
     first_attack_delay = 10
     accord_sides = ("yang",)
     known_statuses = ("paramita",)
+    high_jump = {"PL": 5, "PH": 9}
     start_hp = 0.5
     notes = ("Starts at 50% HP. Healing her above that makes her weaker. "
-             "C4 needs a defeated enemy, so it does nothing. Jump cancels are not included.")
+             "C4 needs a defeated enemy, so it does nothing.")
 
     def start(self):
         self.paramita_atk = 0.0
@@ -157,8 +167,21 @@ class HuTao(Character):
         self.slides += 1
         this = self.slides
         self.after(42, lambda: this == self.slides and self._end_slide())
-        dash = DASH_AFTER_CHARGE[(self.combo - 1) % 6] if self.sim.state == "N" else 3
-        return Action("C", {"Q": 33, "D": dash, "*": 42}, 1, 42)
+        dash = jump = 3
+        if self.sim.state == "N":
+            dash, jump = (table[(self.combo - 1) % 6] for table in (DASH_AFTER_CHARGE, JUMP_AFTER_CHARGE))
+        return Action("C", {"Q": 33, "D": dash, "J": jump, "*": 42}, 1, 42)
+
+    def plunge(self, kind):
+        """Pyro if Paramita Papilio was active at the start, even if it runs out on the way down."""
+        element = "pyro" if self.in_paramita else "physical"
+        name, row, *versions = PLUNGES[kind]
+        frame, cancels = versions[self.in_paramita]
+        if self.sim.team.fight.plunge_collision:       # touching the enemy on the way down applies no element
+            self.sim.hit(Hit(self, "Plunge Collision", element, self.talent("normal", 10), tag="plunge"),
+                         PLUNGE_COLLISION[self.in_paramita])
+        self.sim.hit(Hit(self, name, element, self.talent("normal", row), tag="plunge", gauge=1), frame)
+        return Action("P", cancels, min(cancels.values()), max(cancels.values()))
 
     def _on_action(self, character, kind):
         if character is self and self.sliding:

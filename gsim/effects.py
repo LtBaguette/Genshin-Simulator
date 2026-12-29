@@ -23,7 +23,7 @@ STATS = (FLAT | {"hp%", "atk%", "def%", "er", "cr", "cd", "healing%", "healing r
          | {name + "%" for name in ELEMENTS + REACTIONS + FAMILIES}
          | {name + end for name in FAMILIES for end in (" base%", " elevation")}
          | {"swirled%", "absorbed%", "own element%"})
-ACTIONS = {"N", "C", "E", "Q", "D"}
+ACTIONS = {"N", "C", "E", "Q", "D", "J", "P"}
 HIT_TRIGGERS = {"hit", *(tag + " hit" for tag in TALENT_TAGS), "elemental hit", "stellar hit"}
 HP_TRIGGERS = {"heals", "healed", "hp up", "hp down"}
 OTHER_TRIGGERS = {"always", "start", "attacking", "swap in", "swap out", "reaction", "absorb", "vortex"}

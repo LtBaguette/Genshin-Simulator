@@ -15,10 +15,12 @@ HERE = Path(__file__).parent
 CUSTOM = HERE.parent / "custom"
 KIT_KEYS = {"constellations", "hexerei", "element", "weapon", "energy", "enables", "levels_at",
             "normal", "charge", "skill", "hold", "burst", "effects", "particle_delay",
-            "first_attack_delay", "notes", "base"}
+            "first_attack_delay", "notes", "base", "plunge"}
 ABILITY_KEYS = {"hits", "cancels", "cooldown", "cooldown_from", "cooldown_while", "charges", "extra_charge_at",
                 "stamina", "drain", "windup"}
-CANCELS = {"N": "N", "C": "C", "E": "E", "Q": "Q", "D": "D", "swap": "swap", "other": "*"}
+PLUNGES = {"low": "PL", "high": "PH"}
+PLUNGE_KEYS = {"normal_jump", "high_jump", "collision", "low", "high"}
+CANCELS = {"N": "N", "C": "C", "E": "E", "Q": "Q", "D": "D", "J": "J", "swap": "swap", "other": "*"}
 
 
 def read_toml(path):
@@ -49,6 +51,11 @@ class TomlCharacter(Character):
         self.moves = {key: self._ability(kit[key], tag, name) for key, tag, name in (
             ("charge", "charge", "Charged"), ("skill", "skill", "Skill"), ("hold", "skill", "Skill (hold)"),
             ("burst", "burst", "Burst")) if key in kit}
+        plunge = kit.get("plunge", {})
+        self.plunges = {key: self._ability(plunge[name], "plunge", f"{name.title()} Plunge")
+                        for name, key in PLUNGES.items() if name in plunge}
+        self.collision = self._ability({"hits": [{"gauge": 0, **plunge["collision"]}]}, "plunge",
+                                       "Plunge Collision") if "collision" in plunge else None
         skill = kit.get("skill", {})
         self.skill_cd.charges = skill.get("charges", 1) + (
             self.constellation >= skill.get("extra_charge_at", 7))
@@ -60,7 +67,7 @@ class TomlCharacter(Character):
         where = f"{self.name} {name}"
         check(table, ABILITY_KEYS, where)
         defaults = {"tag": tag, "name": name}
-        if tag in ("normal", "charge") and self.weapon_type != "catalyst":
+        if tag in ("normal", "charge", "plunge") and self.weapon_type != "catalyst":
             defaults |= {"element": "physical", "gauge": 1}
         if tag == "normal":
             defaults |= {"icd": "normal", "own_clock": True}
@@ -110,6 +117,13 @@ class TomlCharacter(Character):
         default = {"sword": 20, "claymore": 40, "polearm": 25, "bow": 0, "catalyst": 50}
         return self.kit.get("charge", {}).get("stamina", default[self.weapon_type])
 
+    def plunge(self, kind):
+        if self.sim.team.fight.plunge_collision:
+            if not self.collision:
+                self._missing("the collision hit of a Plunging Attack")
+            self.collision[1]()
+        return self._perform(self.plunges[kind], "P")
+
     def skill(self):
         return self._move("skill", "E", "Elemental Skill")
 
@@ -118,6 +132,17 @@ class TomlCharacter(Character):
 
     def burst(self):
         return self._move("burst", "Q", "Elemental Burst")
+
+
+def jumps(plunge, where):
+    """The frame of a normal and of a high jump at which each plunge works."""
+    check(plunge, PLUNGE_KEYS, f"{where} plunge")
+    found = []
+    for jump, allowed in (("normal_jump", {"low"}), ("high_jump", {"low", "high"})):
+        table = plunge.get(jump, {})
+        check(table, allowed & set(plunge), f"{where} plunge {jump}")
+        found.append({PLUNGES[name]: frame for name, frame in table.items()})
+    return found
 
 
 def toml_kit(path, characters):
@@ -130,6 +155,7 @@ def toml_kit(path, characters):
         raise EffectError(f"{path}: {name!r} is not a known character, so the file needs "
                           "'element' and 'weapon'")
     skill_at, burst_at = kit.get("levels_at", [3, 5])
+    normal_jump, high_jump = jumps(kit.get("plunge", {}), path)
     return type(name.title(), (TomlCharacter,), {
         "name": name, "element": element, "weapon_type": weapon, "kit": kit,
         "energy_cost": kit.get("energy", facts.get("energy", 60)),
@@ -137,6 +163,7 @@ def toml_kit(path, characters):
         "implemented_constellations": kit.get("constellations", 0),
         "skill_constellation": skill_at, "burst_constellation": burst_at,
         "hexerei": kit.get("hexerei", False), "enables": tuple(kit.get("enables", ())),
+        "normal_jump": normal_jump, "high_jump": high_jump,
         "particle_delay": kit.get("particle_delay", 100),
         "first_attack_delay": kit.get("first_attack_delay", 0), "notes": kit.get("notes", "")})
 
