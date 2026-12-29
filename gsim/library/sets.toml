@@ -152,7 +152,7 @@
 4 = [{ name = "Berserker 4pc", while = "hp below 70", stats = { cr = 24 } }]
 [marechausseehunter]
 2 = [{ name = "Marechaussee 2pc", only = ["normal", "charge"], stats = { "dmg%" = 15 } }]
-4 = [{ name = "Marechaussee Hunter 4pc", when = ["hp up", "hp down"], seconds = 5, stacks = 3, stats = { cr = 12 } }]
+4 = [{ name = "Marechaussee Hunter 4pc", when = ["hp up", "hp down"], while = "on field", seconds = 5, stacks = 3, stats = { cr = 12 } }]
 [maidenbeloved]
 2 = [{ name = "Maiden Beloved 2pc", stats = { "healing%" = 15 } }]
 4 = [{ name = "Maiden Beloved 4pc", when = ["E", "Q"], seconds = 10, to = "team", stats = { "healing received%" = 20 } }]
