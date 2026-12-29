@@ -1,0 +1,73 @@
+# C1 Hu Tao with Yelan, Mona and Fischl in the 7.4 beta, version 1 and 2. These numbers are unofficial and can
+# still change. Weapons, sets and Energy Recharge are chosen by hand. The substats and talents are made up.
+name = "Hu Tao C1, Yelan C0, Fischl C6, Mona C2 (7.4 beta 1)"
+version = "7.4 beta 1"
+
+# Hu Tao's first three Charged Attacks of each Skill need four Normal Attacks before them. Then N2C.
+rotation = [
+    "yelan E N2 Q",
+    "fischl E? | Q?",
+    "mona Q? E N1",
+    "hutao E N4 C D N4 C D N4 C D N2 C D N2 C D N2 C D N2 C",
+]
+
+[fight]
+duration = 200
+enemy_level = 100
+enemy_res = 10
+
+[characters.hutao]
+level = 90
+constellation = 1
+talents = [10, 10, 8]
+weapon = { name = "balladofthefjords", refinement = 1 }
+
+[characters.hutao.artifacts]
+standard = "kqms"
+sets = { shimenawasreminiscence = 4 }
+sands = "hp%"
+goblet = "pyro%"
+circlet = "cd"
+rolls = { cr = 10, cd = 8, "hp%" = 2 }
+
+[characters.yelan]                       # 225% Energy Recharge
+level = 90
+constellation = 0
+talents = [1, 9, 9]
+weapon = { name = "favoniuswarbow", refinement = 5 }
+
+[characters.yelan.artifacts]
+standard = "kqms"
+sets = { empyreansojourn = 4 }
+sands = "hp%"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { er = 6, cr = 8, cd = 6 }
+
+[characters.fischl]                      # 149% Energy Recharge
+level = 90
+constellation = 6
+talents = [1, 9, 9]
+weapon = { name = "jadevista", refinement = 1 }
+
+[characters.fischl.artifacts]
+standard = "kqms"
+sets = { tenacityofthemillelith = 4 }
+sands = "atk%"
+goblet = "electro%"
+circlet = "cd"
+rolls = { er = 7, cr = 8, cd = 5 }
+
+[characters.mona]                        # 253% Energy Recharge
+level = 90
+constellation = 2
+talents = [1, 9, 9]
+weapon = { name = "thrillingtalesofdragonslayers", refinement = 5 }
+
+[characters.mona.artifacts]
+standard = "kqms"
+sets = { celestialgift = 4 }
+sands = "er"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { er = 7, cr = 8, cd = 5 }
