@@ -19,6 +19,7 @@ from .timeline import Timeline
 FOREVER = math.inf
 
 TALENT_TAGS = {"normal", "charge", "plunge", "skill", "burst"}
+LIYUE = {"hutao", "pingmo", "xiangling", "xingqiu", "yelan", "zhongli"}      # of those we have
 STELLAR_TAGS = {"stellar-conduct", "stellar-swirl"}
 
 
@@ -110,6 +111,7 @@ class Hit:
     hitlag: float = 0.0              # seconds the attacker and target freeze
     hitlag_factor: float = 0.01
     heavy_target: bool = False       # freeze 0.06 s longer on targets that don't stagger
+    spares_owner: bool = False       # hitlag stops only the target, not the attacker
     special: bool = False            # counts for bonuses that name Varka's special attacks
     on_damage: tuple = ()
     stats: dict | None = None        # the attacker's stats, filled in when snapshotted
@@ -135,7 +137,9 @@ class Action:
     cancels: object                  # {"N": 20, ..., "*": 40}, or a function of the next kind
     decide_at: float                 # earliest frame at which the next action is chosen
     length: float                    # the character is idle after this
+    through_hitlag: tuple = ()       # next inputs whose wait goes on during hitlag
     passed: float = 0
+    elapsed: float = 0               # like passed, but counting hitlag too
     on_time: list = field(default_factory=list)
 
     def cancel_frame(self, following):
@@ -153,6 +157,7 @@ class Character:
     implemented_constellations = 0
     skill_constellation, burst_constellation = 3, 5   # which constellation adds 3 levels
     hexerei = False
+    accord_sides = ()                # "yang", "yin" or both, for characters the 7.4 beta changes
     particle_delay = 100             # frames until dropped particles arrive
     first_attack_delay = 0           # frames until the first Normal Attack of a string calls sword waves
     known_statuses = ()              # statuses that TOML effects may name in "while"
@@ -178,6 +183,7 @@ class Character:
         self.infusions = {}          # name -> [end frame, element, tags]
         self.frozen = 0
         self.combo = 0
+        self.dash_cd_end, self.dash_locked = 0, False
         self.skill_cd, self.burst_cd = Cooldown(self), Cooldown(self)
         self.energy_since_burst = [0.0, 0.0]     # flat, and particles before Energy Recharge
         self.er_needed = 0.0
@@ -186,6 +192,10 @@ class Character:
 
     def start(self):
         """Called once after the whole team exists. Kits subscribe to events here."""
+
+    @property
+    def enlightened(self):
+        return bool(self.accord_sides) and self.sim.version != "live"
 
     # --- numbers -----------------------------------------------------------------------
 
@@ -289,6 +299,8 @@ class Character:
         for infusion in self.infusions.values():
             if infusion[0] > now:
                 infusion[0] += extra
+        if self.dash_cd_end > now:
+            self.dash_cd_end += extra
         self.timeline.shift(extra)
 
     def shorten(self, cooldown):
@@ -347,6 +359,8 @@ class Character:
             return "stamina"
         if kind == "D" and self.sim.stamina < 18 * (1 + self.stat("stamina%")):
             return "stamina"
+        if kind == "D" and self.dash_locked and now < self.dash_cd_end:
+            return "cooldown"
         return None
 
     def empowered_charge_ready(self):
@@ -380,9 +394,18 @@ class Character:
     def charge(self):
         self._missing("Charged Attack")
 
+    def _cool_down_dash(self):
+        """A second dash within 0.8 s of the last one locks dashing for 1.5 s."""
+        now = self.sim.now
+        self.dash_locked = now < self.dash_cd_end
+        self.dash_cd_end = now + (90 if self.dash_locked else 48)
+
     def dash(self):
-        self.sim.stamina -= 18 * (1 + self.stat("stamina%"))
-        self.sim.last_stamina_use = self.sim.now
+        def pay():                                     # at the end of the dash
+            self.sim.stamina -= 18 * (1 + self.stat("stamina%"))
+            self.sim.last_stamina_use = self.sim.now
+        self._cool_down_dash()
+        self.sim.after(self.build.dash - 1, pay)
         return Action("D", {"*": self.build.dash}, self.build.dash, self.build.dash)
 
     def hold_skill(self):
@@ -421,6 +444,11 @@ class Sim:
         self.shield_until = FOREVER if fight.shielded else 0
         self.characters = [team.content.kits[build.name](self, build) for build in team.builds]
         self.by_name = {c.name: c for c in self.characters}
+        self.version = team.version
+        self.accord = any(self._pair(a, b) for a in self.characters for b in self.characters)
+        self.grand_accord_until, self.grand_accord_ready = 0, 0
+        self.last_cast = {}                       # Enlightened character -> last Skill or Burst
+        self.on("action", self._watch_grand_accord)
         self.enabled = {name for c in self.characters for name in c.enables} | set(fight.enable)
         self.active = self.by_name[team.rotation.first_character]
         self.action, self.state = None, "idle"
@@ -459,6 +487,27 @@ class Sim:
     def hexerei_active(self):
         """The 'Hexerei: Secret Rite' bonus needs two Hexerei characters."""
         return sum(c.hexerei for c in self.characters) >= 2
+
+    @staticmethod
+    def _pair(first, second):
+        """Accord needs a Yang and a Yin character, and one who is both can't be both at once."""
+        return (first is not second and first.enlightened and second.enlightened
+                and "yang" in first.accord_sides and "yin" in second.accord_sides)
+
+    @property
+    def grand_accord(self):
+        return self.grand_accord_until > self.now
+
+    def _watch_grand_accord(self, character, kind):
+        """A Skill or Burst from each side within 8 s gives 30 s of Grand Accord, once every 18 s."""
+        if not self.accord or not character.enlightened or kind not in "EQ":
+            return
+        self.last_cast[character] = self.now
+        recent = [c for c, when in self.last_cast.items() if self.now - when <= 8 * 60]
+        if self.now >= self.grand_accord_ready and any(
+                self._pair(character, c) or self._pair(c, character) for c in recent):
+            self.grand_accord_until = self.now + 30 * 60
+            self.grand_accord_ready = self.now + 18 * 60
 
     @property
     def shielded(self):
@@ -582,7 +631,7 @@ class Sim:
                 callback(hit)
         self.after(0, settle)
 
-        if freeze > 0:
+        if freeze > 0 and not hit.spares_owner:
             owner.freeze(math.ceil(freeze * (1 - hit.hitlag_factor)))
 
     def _crit(self, stats):
@@ -706,6 +755,7 @@ class Sim:
             self.stamina = min(self.stamina + 25 / 60, self.MAX_STAMINA)
         action = self.action
         if action is not None:
+            action.elapsed += 1
             if self.active.frozen <= 0 or action.kind == "swap":
                 action.passed += 1
             for item in [i for i in action.on_time if i[0] <= action.passed]:
@@ -723,9 +773,11 @@ class Sim:
         action = self.action
         if action is None:
             return True
+        wait = 0 if action.kind == "swap" else self.team.fight.human_delay
+        if kind[0] in action.through_hitlag:
+            return action.elapsed >= action.cancel_frame(kind[0]) + wait
         if self.active.frozen > 0 and action.kind != "swap":
             return False
-        wait = 0 if action.kind == "swap" else self.team.fight.human_delay
         return action.passed >= action.cancel_frame("swap" if kind[0] in "sW" else kind[0]) + wait
 
     def _try(self, character, kind):

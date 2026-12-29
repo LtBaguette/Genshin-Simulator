@@ -1,0 +1,101 @@
+# Hu Tao with the buffs of the 7.4 beta, version 3. These numbers are unofficial and can still change.
+# Yelan is the partner who turns on Accord and Grand Accord. The artifacts and talents are made up.
+name = "Hu Tao C2, Yelan C0, Fischl C6, Mona C3 (7.4 beta 3)"
+version = "7.4 beta 3"
+
+# The first three Charged Attacks of each Skill need three Normal Attacks before them. Then N2C.
+# Yelan attacks twice before her Burst to catch the particles of her own Skill.
+rotation = [
+    "yelan E N2 Q",
+    "fischl E? | Q?",
+    "mona Q? E N1",
+    "hutao E N3 C D N3 C D N3 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C",
+]
+
+[fight]
+duration = 200
+enemy_level = 100
+enemy_res = 10
+
+[characters.hutao]
+level = 90
+constellation = 2
+talents = [10, 10, 8]
+weapon = { name = "deathmatch", refinement = 1 }
+
+[characters.hutao.artifacts]
+standard = "kqms"
+sets = { shimenawasreminiscence = 4 }
+sands = "hp%"
+goblet = "pyro%"
+circlet = "cd"
+rolls = { cr = 10, cd = 8, em = 2 }
+
+[characters.yelan]
+level = 90
+constellation = 0
+talents = [1, 9, 9]
+weapon = { name = "favoniuswarbow", refinement = 5 }
+
+[characters.yelan.artifacts]
+standard = "kqms"
+sets = { empyreansojourn = 4 }
+sands = "er"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { cr = 8, cd = 8, "hp%" = 4 }
+
+[characters.fischl]
+level = 90
+constellation = 6
+talents = [1, 9, 9]
+weapon = { name = "thestringless", refinement = 5 }
+
+[characters.fischl.artifacts]
+standard = "kqms"
+sets = { tenacityofthemillelith = 4 }
+sands = "atk%"
+goblet = "electro%"
+circlet = "cr"
+rolls = { cr = 8, cd = 8, "atk%" = 4 }
+
+[characters.mona]
+level = 90
+constellation = 3
+talents = [1, 9, 9]
+weapon = { name = "thrillingtalesofdragonslayers", refinement = 5 }
+
+[characters.mona.artifacts]
+standard = "kqms"
+sets = { celestialgift = 4 }
+sands = "er"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { er = 8, cr = 8, cd = 4 }
+
+# Other weapons for Hu Tao, each with the rolls that suit it.
+[variants."Primordial Jade Winged-Spear R1"]
+characters.hutao.weapon = { name = "primordialjadewingedspear", refinement = 1 }
+characters.hutao.artifacts = { circlet = "cr", rolls = { cr = 6, cd = 10, em = 4 } }
+
+[variants."Bloodsoaked Ruins R1 (Flins)"]
+characters.hutao.weapon = { name = "bloodsoakedruins", refinement = 1 }
+characters.hutao.artifacts = { circlet = "cr", rolls = { cr = 6, cd = 10, em = 4 } }
+
+[variants."Dragon's Bane R5"]
+characters.hutao.weapon = { name = "dragonsbane", refinement = 5 }
+characters.hutao.artifacts = { circlet = "cr", rolls = { cr = 8, cd = 10, "hp%" = 2 } }
+
+# Other choices for the supports, with Hu Tao on Deathmatch.
+[variants."Fischl on A Day Carved From Rising Winds"]
+characters.fischl.artifacts = { sets = { adaycarvedfromrisingwinds = 4 }, circlet = "cd" }
+
+[variants."Yelan on Skyward Harp R1"]     # she can't Burst every rotation, so she skips it when it isn't ready
+rotation = [
+    "yelan E N2 Q?",
+    "fischl E? | Q?",
+    "mona Q? E N1",
+    "hutao E N3 C D N3 C D N3 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C",
+]
+characters.yelan.weapon = { name = "skywardharp", refinement = 1 }
+characters.yelan.artifacts = { sands = "hp%", circlet = "cd", rolls = { er = 10, cr = 8, cd = 2 } }
