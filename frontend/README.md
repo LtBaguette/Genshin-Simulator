@@ -33,6 +33,9 @@ same as when they are typed.
 
 ## Requests, visits and publishing
 
+"What's new" is a list in `index.html`, right above the request box. Add an entry there for everything visitors will
+notice: under its date with the newest date first, and move older dates into "Earlier".
+
 The request box opens a GitHub issue with the message filled in, because the website has no server to store it.
 Each request gets the `request` label.
 

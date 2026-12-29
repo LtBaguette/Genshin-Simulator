@@ -330,6 +330,8 @@ function render() {
   }
   free.checked = state.f === "1"; writeAddress();
 }
+$("news").onclick = e => { if (e.target.closest("a")) scrollTo(0, 0); };      // its links open a view at the top
+
 // The page has nowhere to store requests, so it opens a GitHub issue with everything filled in.
 $("request").onsubmit = e => {
   e.preventDefault();
