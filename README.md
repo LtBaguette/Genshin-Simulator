@@ -1,6 +1,8 @@
 # Genshin-Simulator
 Genshin Impact Simulator for DPS in various teams.
 
+**See the results: [ltbaguette.github.io/Genshin-Simulator](https://ltbaguette.github.io/Genshin-Simulator/)**. The website's code is in [frontend/](frontend/).
+
 It plays a fight frame by frame (60 per second) and reports how much damage each character and
 ability did. It needs Python 3.11 or newer and nothing else.
 
@@ -17,8 +19,6 @@ python -m gsim teams/varka-durin-prune-nicole.toml
 | `--stats` | check each character's stats against the game |
 
 `python -m gsim --list` shows everything it supports.
-
-The website with the results is in [frontend/](frontend/). Open `frontend/index.html` to see it.
 
 ## Supported so far
 - **Characters:** Bennett, Collei, Durin (C1), Fischl, Hu Tao (C5), Kaeya, Mona (C3), Nicole (C0), Odette,
