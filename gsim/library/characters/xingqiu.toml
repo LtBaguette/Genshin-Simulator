@@ -2,7 +2,7 @@
 first_attack_delay = 7
 constellations = 6
 levels_at = [5, 3]
-notes = "Damage reduction and healing are not simulated."
+notes = "Damage reduction is not simulated. His Rain Swords only heal when their time runs out, because nothing breaks them."
 normal = [
     { hits = [{ at = 10, talent = 1, hitlag = 0.03, heavy = true }], cancels = { N = 18, D = 10, swap = 10, E = 10, Q = 10, other = 35 } },
     { hits = [{ at = 13, talent = 2, hitlag = 0.03, heavy = true }], cancels = { N = 24, D = 13, swap = 13, E = 13, Q = 13, other = 29 } },
@@ -112,3 +112,51 @@ seconds = "1113f"
 extend = true
 own_clock = true
 hits = [{ percent = 0, tag = "other" }]
+
+# When their time runs out, each Rain Sword heals the active character by 6% of his Max HP. Both
+# buttons renew the swords, so the healing waits for the last one. There are 3, or 4 with C1.
+[[effects]]
+name = "Hydropathic"
+when = "E"
+before_c = 1
+to = "active"
+delay = 15
+own_clock = true
+heal = { percent = 18, of = "hp" }
+
+[[effects]]
+name = "Hydropathic"
+when = "E"
+c = 1
+to = "active"
+delay = 15
+own_clock = true
+heal = { percent = 24, of = "hp" }
+
+[[effects]]
+name = "Hydropathic"
+when = "Q"
+before_c = 1
+to = "active"
+delay = "933f"
+own_clock = true
+heal = { percent = 18, of = "hp" }
+
+[[effects]]
+name = "Hydropathic"
+when = "Q"
+c = 1
+before_c = 2
+to = "active"
+delay = "933f"
+own_clock = true
+heal = { percent = 24, of = "hp" }
+
+[[effects]]
+name = "Hydropathic"
+when = "Q"
+c = 2
+to = "active"
+delay = "1113f"
+own_clock = true
+heal = { percent = 24, of = "hp" }

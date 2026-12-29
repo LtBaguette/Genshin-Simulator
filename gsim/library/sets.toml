@@ -99,9 +99,6 @@
 2 = [{ name = "Martial Artist 2pc", only = ["normal", "charge"], stats = { "dmg%" = 15 } }]
 4 = [{ name = "Martial Artist 4pc", when = "E", seconds = 8, only = ["normal", "charge"], stats = { "dmg%" = 25 } }]
 
-[marechausseehunter]
-2 = [{ name = "Marechaussee 2pc", only = ["normal", "charge"], stats = { "dmg%" = 15 } }]
-
 [retracingbolide]
 2 = []
 4 = [{ name = "Retracing Bolide 4pc", while = "shielded", only = ["normal", "charge"], stats = { "dmg%" = 40 } }]
@@ -149,9 +146,18 @@
     { name = "Echoing Woods 4pc (shielded)", when = "E", while = "shielded", seconds = 10, stats = { "geo%" = 30 } },
 ]
 
-# Only two pieces: four need something that is not simulated, such as healing or losing HP.
+# These follow the wearer's HP, or change healing.
 [berserker]
 2 = [{ name = "Berserker 2pc", stats = { cr = 12 } }]
+4 = [{ name = "Berserker 4pc", while = "hp below 70", stats = { cr = 24 } }]
+[marechausseehunter]
+2 = [{ name = "Marechaussee 2pc", only = ["normal", "charge"], stats = { "dmg%" = 15 } }]
+4 = [{ name = "Marechaussee Hunter 4pc", when = ["hp up", "hp down"], while = "on field", seconds = 5, stacks = 3, stats = { cr = 12 } }]
+[maidenbeloved]
+2 = [{ name = "Maiden Beloved 2pc", stats = { "healing%" = 15 } }]
+4 = [{ name = "Maiden Beloved 4pc", when = ["E", "Q"], seconds = 10, to = "team", stats = { "healing received%" = 20 } }]
+
+# Only two pieces: four need something that is not simulated.
 [braveheart]
 2 = [{ name = "Brave Heart 2pc", stats = { "atk%" = 18 } }]
 [defenderswill]
@@ -178,8 +184,6 @@
 2 = [{ name = "Ocean-Hued Clam 2pc", stats = { "healing%" = 15 } }]
 [songofdayspast]
 2 = [{ name = "Song of Days Past 2pc", stats = { "healing%" = 15 } }]
-[maidenbeloved]
-2 = [{ name = "Maiden Beloved 2pc", stats = { "healing%" = 15 } }]
 [scholar]
 2 = [{ name = "Scholar 2pc", stats = { er = 20 } }]
 [silkenmoonsserenade]
