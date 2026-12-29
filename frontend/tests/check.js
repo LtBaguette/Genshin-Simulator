@@ -1,0 +1,32 @@
+// Clicks through the website and checks what it shows. test.py adds this to the page and prints the outcome.
+(() => {
+const out=[], ok=(n,c,x="")=>out.push((c?"ok   ":"FAIL ")+n+(c||!x?"":"  got: "+String(x).slice(0,200)));
+const MAIN=RESULTS.rows.filter(r=>!r.note), S=RESULTS.setups, fmt=n=>n.toLocaleString("en-US");
+const top=(v,c)=>fmt(Math.max(...MAIN.filter(r=>v.includes(S[r.s].v)&&c.includes(S[r.s].c)).map(r=>r.dps))), one=(s,w,a)=>fmt(MAIN.find(r=>r.s===s&&r.w===w&&r.a===a).dps);
+const setups=v=>Object.values(S).filter(s=>v.includes(s.v)), now=RESULTS.rows.filter(r=>S[r.s].v!=="v1").length, old=RESULTS.rows.length-now;
+const $=s=>document.querySelector(s), P=()=>$("#panels>div:not([hidden])"), T=()=>P().innerText, go=h=>{history.replaceState(null,"",h); dispatchEvent(new HashChangeEvent("hashchange"));};
+const pick=(n,v)=>$(`#filters input[name=${n}][value="${v}"]`).click(), sel=(n,v)=>{const s=$(`#filters select[name=${n}]`); s.value=v; s.onchange();}, tab=id=>$("#tab-"+id).click(), rows=()=>P().querySelectorAll(".row").length;
+ok("every v3 team is shown",rows()===setups(["v3"]).filter(s=>s.c===1).length,rows()); ok("default best",T().includes(top(["v3"],[1])),T().slice(0,300));
+pick("v","live"); ok("every live team is shown",rows()===setups(["live"]).filter(s=>s.c===1).length,rows()); ok("live note",T().includes("Pingmo isn't in the live game"),"");
+pick("c","2"); ok("live C2 best",T().includes(top(["live"],[2])),T().slice(0,300)); pick("v","both"); pick("c","both"); ok("both versions and constellations",rows()===setups(["v3","live"]).length,rows());
+sel("w","0"); ok("weapon title",T().includes("Each team with Ballad of the Fjords R5"),""); ok("address keeps it",location.hash.includes("w=0"),location.hash);
+sel("w","6"); $("#filters input[name=f]").click(); ok("no-5-star filter drops Homa",$("#filters select[name=w]").value==="any" && !T().includes("Homa"),"");
+sel("s","1"); ok("set filter",T().includes("Crimson Witch")&&!T().includes("Shimenawa"),""); sel("s","any"); $("#filters input[name=f]").click(); pick("v","v3"); pick("c","1");
+P().querySelectorAll(".name button")[1].click(); ok("team link opens Teams",location.hash.startsWith("#hu-tao/teams?")&&location.hash.includes("t=hex"),location.hash); ok("every weapon",rows()===RESULTS.weapons.length,rows());
+pick("c","2"); ok("C2 hexslop has support gear",rows()===11&&T().includes("Other support gear"),rows()); P().querySelectorAll("details").forEach(d=>d.open=true);
+ok("weapon x set table",P().querySelectorAll("details")[0].querySelectorAll("tbody td").length===36&&P().querySelectorAll("details")[0].innerText.includes(one("hex3c2",7,1)),""); ok("builds has 12 rows",P().querySelectorAll(".build tbody tr").length===12,"");
+sel("t","zp"); pick("v","live"); ok("empty state",T().includes("Pingmo isn't in the live game"),T()); P().querySelector(".card button").click(); ok("clear filters",rows()===2*RESULTS.weapons.length,rows());
+tab("compare"); const cs=()=>P().querySelectorAll("select"); ok("compare default",T().includes(one("zp3c1",1,0))&&T().includes(one("hex3c1",1,0)),"");
+cs()[0].value="live"; cs()[0].onchange(); ok("switch to live moves the team",cs()[0].value==="live"&&!cs()[2].innerText.includes("Pingmo"),cs()[2].value);
+cs()[5].value="v1"; cs()[5].onchange(); ok("v1 in compare",cs()[5].value==="v1"&&cs()[7].value==="hex",cs()[7].value); const h=location.hash; P().querySelector(".filters button").click(); ok("swap",location.hash!==h&&cs()[0].value==="v1",location.hash);
+tab("numbers"); pick("v","both"); pick("c","both"); const n=()=>P().querySelectorAll("tbody tr").length; ok("every result is in the table",n()===now,n()); const f=P().querySelector("input[type=search]"); f.value="hexslop homa live"; f.oninput(); ok("search finds 6",n()===6,n());
+ok("unused columns hidden",!T().includes("Xingqiu"),""); ok("table fits",P().querySelector(".scroll").scrollWidth<=P().querySelector(".scroll").clientWidth,P().querySelector(".scroll").scrollWidth);
+f.value=""; f.oninput(); const first=()=>P().querySelector("tbody tr").innerText; ok("highest first",first().includes(top(["v3","live"],[1,2])),first()); P().querySelectorAll("th button")[5].click(); ok("sorting flips",!first().includes(top(["v3","live"],[1,2])),first());
+let blob; const cu=URL.createObjectURL, cl=HTMLAnchorElement.prototype.click; URL.createObjectURL=b=>{blob=b;return "#";}; HTMLAnchorElement.prototype.click=()=>{}; [...P().querySelectorAll("button")].find(b=>b.textContent==="Download CSV").click(); URL.createObjectURL=cu; HTMLAnchorElement.prototype.click=cl; ok("CSV is made",blob&&blob.size>30000,blob&&blob.size);
+tab("old"); ok("v1/v2 tab",P().querySelectorAll("section").length===setups(["v1"]).length&&rows()===old,rows()); ok("v1/v2 hides the filters",$("#filters").hidden,"");
+tab("about"); ok("about",T().includes("Staff of Homa counts"),"");
+go("#varka"); ok("Varka in development",$("#soon").innerText.includes("In development")&&$("#bar").hidden&&$("#panels").hidden,""); go("#xiao"); ok("Xiao in development",$("#soon").innerText.includes("Xiao"),"");
+go("#hu-tao/teams?t=yxs&v=live&c=2&s=2"); ok("link opens the same view",T().includes("Yelan, Xingqiu, Sucrose")||T().includes("Gilded")&&rows()===9,rows());
+const th=document.documentElement.dataset.theme; $("#theme").click(); ok("theme switches",document.documentElement.dataset.theme!==th,"");
+fetch("/outcome",{method:"POST",body:out.join("\n")});
+})();
