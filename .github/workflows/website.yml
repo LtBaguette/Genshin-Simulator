@@ -37,7 +37,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: rm -r frontend/tests frontend/README.md
+      - run: python3 frontend/build.py          # the simulator, for the page that runs it in the browser
+      - run: rm -r frontend/tests frontend/README.md frontend/build.py frontend/custom.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: frontend
