@@ -16,6 +16,8 @@ P().querySelectorAll(".name button")[1].click(); ok("team link opens Teams",loca
 pick("c","2"); ok("C2 hexslop has support gear",rows()===11&&T().includes("Other support gear"),rows()); P().querySelectorAll("details").forEach(d=>d.open=true);
 ok("weapon x set table",P().querySelectorAll("details")[0].querySelectorAll("tbody td").length===36&&P().querySelectorAll("details")[0].innerText.includes(one("hex3c2",7,1)),""); ok("builds has 12 rows",P().querySelectorAll(".build tbody tr").length===12,"");
 sel("t","zp"); pick("v","live"); ok("empty state",T().includes("Pingmo isn't in the live game"),T()); P().querySelector(".card button").click(); ok("clear filters",rows()===2*RESULTS.weapons.length,rows());
+sel("t","ypl"); pick("v","v3"); pick("c","1"); ok("a team with one weapon",rows()===2&&T().includes(one("ypl3c1",6,0))&&T().includes("haven't been simulated")&&T().includes("Lan Yan C0"),T().slice(0,300)); pick("c","2"); ok("and nothing for C2",T().includes("Nothing matches"),T()); pick("c","1");
+tab("overview"); sel("w","0"); ok("left out for a weapon it doesn't have",!T().includes("Lan Yan"),""); sel("w","any"); ok("listed again",T().includes("Yelan, Pingmo, Lan Yan"),"");
 tab("compare"); const cs=()=>P().querySelectorAll("select"); ok("compare default",T().includes(one("zp3c1",1,0))&&T().includes(one("hex3c1",1,0)),"");
 cs()[0].value="live"; cs()[0].onchange(); ok("switch to live moves the team",cs()[0].value==="live"&&!cs()[2].innerText.includes("Pingmo"),cs()[2].value);
 cs()[5].value="v1"; cs()[5].onchange(); ok("v1 in compare",cs()[5].value==="v1"&&cs()[7].value==="hex",cs()[7].value); const h=location.hash; P().querySelector(".filters button").click(); ok("swap",location.hash!==h&&cs()[0].value==="v1",location.hash);
