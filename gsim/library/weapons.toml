@@ -200,13 +200,11 @@ effects = [
 effects = [{ name = "Bloom", stats = { "bloom%" = "{0}", "lunar-bloom%" = "{1}" } }]
 
 # --- 5-star weapons -----------------------------------------------------------------------------
-[staffofhoma]                           # HP is taken to be above 50%
-effects = [
-    { name = "Reckless Cinnabar", stats = { "hp%" = "{0}" } },
-    { name = "Reckless Cinnabar ATK", stats = { atk = "{1}" }, of = "hp", per = 100 },
-]
 [primordialjadecutter]
-like = "staffofhoma"
+effects = [
+    { name = "Protector's Virtue", stats = { "hp%" = "{0}" } },
+    { name = "Protector's Virtue ATK", stats = { atk = "{1}" }, of = "hp", per = 100 },
+]
 [engulfinglightning]
 effects = [
     { name = "Timeless Dream", stats = { "atk%" = "{0}" }, of = "er", over = 100, per = 100, up_to = "{1}" },
@@ -284,6 +282,11 @@ effects = [
 effects = [
     { name = "Kagura Dance", when = "E", stacks = 3, seconds = 24, stats = { "stellar-conduct%" = "{1}" }, at_max = { "all elements%" = "{2}" } },
     { name = "Kagura Dance (Skill)", when = "E", stacks = 3, seconds = 24, only = "skill", stats = { "dmg%" = "{0}" } },
+]
+[jadevista]
+effects = [
+    { name = "A Candle Woven From the Night", stats = { em = "{0}" }, of = "same element" },
+    { name = "A Candle Woven From the Night (ATK)", stats = { "atk%" = "{1}" }, of = "other elements" },
 ]
 [lostprayertothesacredwinds]
 effects = [{ name = "Boundless Blessing", when = ["start", "swap in"], on_field = true, delay = 4, every = 4, times = 4, stacks = 4, stats = { "all elements%" = "{0}" } }]
