@@ -167,6 +167,7 @@ Compared with [gcsim](https://gcsim.app) v2.52.1, total DPS of each team:
 | Varka, Durin, Prune, Nicole, and all its variants | less than 0.2% |
 | Xiangling, Bennett, Xingqiu, Sucrose | less than 1% |
 | Hu Tao, Yelan, Fischl, Mona, and all its variants | about 1% or less |
+| Hu Tao, Yelan, Xingqiu with Zhongli or with Sucrose | less than 1% |
 | Varka, Prune, Odette, Kaeya (Stellar Swirl) | +5% |
 | Odette, Fischl, Kaeya, Sucrose (Stellar-Conduct) | −5% |
 
@@ -184,6 +185,9 @@ python -m unittest
 
 Frame timings and some mechanics details follow gcsim's measurements, so a mistake there would be
 repeated here.
+
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md). Planned work is in the [issues](../../issues).
 
 ## Updating
 The official numbers for every character, weapon and artifact set are in `gsim/data/`. Run

@@ -1,0 +1,103 @@
+# Hu Tao with Yelan C0, Xingqiu C6, Sucrose C6, in the live game. The artifacts and talents are made up.
+# Xingqiu's Burst sets the length of the rotation. Hu Tao fills some of the wait with her own Burst.
+name = "Hu Tao C2, Yelan C0, Xingqiu C6, Sucrose C6"
+rotation = [
+    "xingqiu E Q N1",
+    "yelan Q N1 E N1",
+    "sucrose E D",
+    "hutao E N2 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C Q?",
+]
+
+[fight]
+duration = 200
+enemy_level = 100
+enemy_res = 10
+
+[characters.hutao]
+level = 90
+constellation = 2
+talents = [10, 10, 8]
+weapon = { name = "deathmatch", refinement = 1 }
+
+[characters.hutao.artifacts]
+standard = "kqms"
+sets = { crimsonwitchofflames = 4 }
+sands = "em"
+goblet = "pyro%"
+circlet = "cd"
+rolls = { cr = 10, cd = 8, "hp%" = 2 }
+
+[characters.yelan]
+level = 90
+constellation = 0
+talents = [1, 9, 9]
+weapon = { name = "favoniuswarbow", refinement = 5 }
+
+[characters.yelan.artifacts]
+standard = "kqms"
+sets = { emblemofseveredfate = 4 }
+sands = "hp%"
+goblet = "hydro%"
+circlet = "cd"
+rolls = { er = 8, cr = 10, cd = 2 }
+
+[characters.xingqiu]
+level = 90
+constellation = 6
+talents = [1, 9, 9]
+weapon = { name = "favoniussword", refinement = 5 }
+
+[characters.xingqiu.artifacts]
+standard = "kqms"
+sets = { emblemofseveredfate = 4 }
+sands = "atk%"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { cr = 8, cd = 10, "atk%" = 2 }
+
+[characters.sucrose]
+level = 90
+constellation = 6
+talents = [1, 9, 6]
+weapon = { name = "thrillingtalesofdragonslayers", refinement = 5 }
+
+[characters.sucrose.artifacts]
+standard = "kqms"
+sets = { viridescentvenerer = 4 }
+sands = "em"
+goblet = "em"
+circlet = "em"
+rolls = { em = 4, er = 10, cr = 6 }
+
+# Other weapons for Hu Tao, each with the artifacts that suit it best.
+[variants."Ballad of the Fjords R5"]
+characters.hutao.weapon = { name = "balladofthefjords", refinement = 5 }
+characters.hutao.artifacts = { sands = "hp%", circlet = "cr", rolls = { cr = 8, cd = 10, "hp%" = 2 } }
+
+[variants."Primordial Jade Winged-Spear R1"]
+characters.hutao.weapon = { name = "primordialjadewingedspear", refinement = 1 }
+characters.hutao.artifacts = { sets = { shimenawasreminiscence = 4 }, sands = "em", circlet = "cr", rolls = { cr = 8, cd = 10, em = 2 } }
+
+[variants."Ballad of the Fjords R1"]
+characters.hutao.weapon = { name = "balladofthefjords", refinement = 1 }
+characters.hutao.artifacts = { sands = "hp%", circlet = "cr", rolls = { cr = 8, cd = 10, em = 2 } }
+
+[variants."Bloodsoaked Ruins R1"]
+characters.hutao.weapon = { name = "bloodsoakedruins", refinement = 1 }
+characters.hutao.artifacts = { sets = { shimenawasreminiscence = 4 }, sands = "em", circlet = "cr", rolls = { cr = 8, cd = 10, em = 2 } }
+
+[variants."Dragon's Bane R5"]
+characters.hutao.weapon = { name = "dragonsbane", refinement = 5 }
+characters.hutao.artifacts = { sands = "hp%", circlet = "cr", rolls = { cr = 8, cd = 10, "hp%" = 2 } }
+
+[variants."Staff of Homa R1"]
+characters.hutao.weapon = { name = "staffofhoma", refinement = 1 }
+characters.hutao.artifacts = { sets = { shimenawasreminiscence = 4 }, sands = "em", circlet = "cr", rolls = { cr = 8, cd = 10, "hp%" = 2 } }
+
+[variants."Staff of the Scarlet Sands R1"]
+characters.hutao.weapon = { name = "staffofthescarletsands", refinement = 1 }
+characters.hutao.artifacts = { sets = { shimenawasreminiscence = 4 }, sands = "em", circlet = "cd", rolls = { cr = 10, cd = 8, em = 2 } }
+
+[variants."White Tassel R5"]
+characters.hutao.weapon = { name = "whitetassel", refinement = 5 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 8, cd = 10, "hp%" = 2 } }

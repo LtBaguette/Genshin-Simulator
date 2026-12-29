@@ -6,6 +6,7 @@ from pathlib import Path
 from gsim.build import load_team
 from gsim.engine import Sim
 from gsim.errors import TeamFileError
+from gsim.gear import WEAPONS as GEAR
 
 WEAPONS = {"hutao": "deathmatch", "yelan": "favoniuswarbow", "fischl": "thestringless",
            "mona": "thrillingtalesofdragonslayers", "zhongli": "blacktassel",
@@ -167,6 +168,13 @@ class Beta(unittest.TestCase):
         bonus = {name: sim.by_name[name].buffs["Adapt With Ease"].stats()["dmg%"] for name in sim.by_name}
         self.assertAlmostEqual(bonus["fischl"], 0.6 * bonus["hutao"])
 
+    def test_breakthrough_comes_back_four_seconds_after_yelan_uses_it(self):
+        sim = play(["yelan Q", "hutao N5 N5 N5 N5 W999"], seconds=13, version="7.4 beta 3")
+        times = [h["time"] for h in hits(sim, "Exquisite Breakthrough Barb")]
+        self.assertGreaterEqual(len(times), 3)
+        for gap in (b - a for a, b in zip(times, times[1:])):
+            self.assertTrue(4 <= gap <= 5.1, gap)
+
     def test_empyrean_sojourn_helps_only_enlightened_characters(self):
         def pyro(version, name):
             sim = play(["yelan E", "fischl N1", "hutao W600"], seconds=5, version=version,
@@ -174,6 +182,22 @@ class Beta(unittest.TestCase):
             return sim.by_name[name].stat("pyro%")
         self.assertAlmostEqual(pyro("7.4 beta 3", "hutao") - pyro("live", "hutao"), 0.30 + 0.11)
         self.assertEqual(pyro("7.4 beta 3", "fischl"), 0)
+
+    def test_staff_of_homa_is_stronger_below_half_hp(self):
+        sim = play(["hutao E W600"], seconds=4)
+        hutao = sim.by_name["hutao"]
+        GEAR["staffofhoma"](sim, hutao, 1)
+        attack = hutao.buffs["Reckless Cinnabar ATK"].stats
+        self.assertLess(hutao.hp_share, 0.5)
+        self.assertAlmostEqual(attack()["atk"], 0.018 * hutao.total("hp"))
+        hutao.hp_share = 0.6
+        self.assertAlmostEqual(attack()["atk"], 0.008 * hutao.total("hp"))
+
+    def test_jade_vista_counts_the_elements_of_the_others(self):
+        path = Path(__file__).parent.parent / "teams" / "hutao-c1-7.4-beta-3.toml"
+        fischl = Sim(load_team(path)).by_name["fischl"]
+        self.assertAlmostEqual(sum(buff.stats().get("atk%", 0) for name, buff in fischl.buffs.items()
+                                   if name.startswith("A Candle Woven")), 3 * 0.12)
 
     def test_an_unknown_version_is_refused(self):
         with self.assertRaises(TeamFileError):

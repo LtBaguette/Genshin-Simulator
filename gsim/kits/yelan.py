@@ -4,7 +4,8 @@ After her burst, Exquisite Throw attacks along with the active character's Norma
 second, and gives them more and more DMG Bonus. Her damage grows with Max HP.
 
 In the 7.4 betas, Accord also lets a throw use up her Breakthrough state for an extra barb. She
-starts with Breakthrough and each Skill hit has a 34% chance to bring it back.
+starts with Breakthrough. It comes back 4 s after she uses it, even in combat, and each Skill hit has
+a 34% chance to bring it back sooner.
 """
 from ..engine import Action, Character, FOREVER, Hit
 
@@ -28,7 +29,7 @@ class Yelan(Character):
         self.buff("Turn Control", FOREVER, {"hp%": 0.30 if elements >= 4 else 0.06 * elements})
         self.throws = 0
         self.accord = self.enlightened and self.sim.accord
-        self.breakthrough = True
+        self.breakthrough_at = 0                       # the frame it is back
         self.sim.on("action", self._on_action)
 
     def _on_action(self, character, kind):
@@ -52,8 +53,8 @@ class Yelan(Character):
             self.sim.hit(Hit(self, "Exquisite Throw", "hydro", self.talent("burst", 2), tag="burst",
                              gauge=1, icd="dice", icd_group="yelan dice", scaling="hp",
                              single=True, stats=stats), 20 + 6 * number)
-        if self.accord and self.breakthrough:
-            self.breakthrough = False
+        if self.accord and self.sim.now >= self.breakthrough_at:
+            self.breakthrough_at = self.sim.now + 4 * 60
             if self.sim.grand_accord:
                 stats = {**stats, "dmg%": stats.get("dmg%", 0.0) + 0.60}
             self.sim.hit(Hit(self, "Exquisite Breakthrough Barb", "hydro", 0.08, tag="burst",
@@ -73,7 +74,7 @@ class Yelan(Character):
             if self.once_every("particle wait", 18):
                 self.sim.particles(4, "hydro")
             if self.accord and self.sim.rng.random() < 0.34:
-                self.breakthrough = True
+                self.breakthrough_at = 0
             if self.has_status("dice"):
                 self._throw()
         self.sim.hit(Hit(self, "Lingering Lifeline", "hydro", self.talent("skill", 1), tag="skill",
