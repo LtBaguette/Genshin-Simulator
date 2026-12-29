@@ -21,19 +21,19 @@ const MAIN = DATA.filter(d => !d.note), MAX = Math.max(...DATA.map(d => d.dps));
 const highest = rows => rows.reduce((a, b) => b.dps > a.dps ? b : a);
 
 // What is shown. It is kept in the address, so a link opens the same view.
-const START = {page: "hu-tao", tab: "overview", v: "v3", c: "1", t: "zp", w: "any", s: "any", f: "0", a: "zp3c1.1.0", b: "hex3c1.1.0"};
+const START = {page: "hu-tao", tab: "overview", v: "v3", c: "1", t: "zp", w: "any", s: "any", f: "0", a: "zp3c1.1.0", b: "hex3c1.1.0", o: "zp3c1.1.0"};
 const ALLOWED = {v: ["v3", "live", "both"], c: ["1", "2", "both"], t: Object.keys(TEAMS), w: ["any", ...WEAPONS.keys()].map(String), s: ["any", ...SETS.keys()].map(String), f: ["0", "1"]};
-const USED = {overview: "vcwsf", teams: "vctsf", compare: "ab", numbers: "vcwsf", old: "", about: ""};
+const USED = {overview: "vcwsf", teams: "vctsf", own: "o", compare: "ab", numbers: "vcwsf", old: "", about: ""};
 const state = {...START};
 function readAddress() {
   const [path, rest] = location.hash.slice(1).split("?"), [page, tab] = path.split("/"), q = new URLSearchParams(rest);
   state.page = CHARS.some(c => c[0] === page) ? page : "hu-tao"; state.tab = USED[tab] === undefined ? "overview" : tab;
   for (const k in ALLOWED) if (ALLOWED[k].includes(q.get(k))) state[k] = q.get(k);
-  for (const k of ["a", "b"]) if (MAIN.some(d => d.id === q.get(k))) state[k] = q.get(k);
+  for (const k of ["a", "b", "o"]) if (MAIN.some(d => d.id === q.get(k))) state[k] = q.get(k);
 }
 function writeAddress() {
   const q = new URLSearchParams();
-  if (state.page === "hu-tao") for (const k of USED[state.tab]) if (state[k] !== START[k] || "abt".includes(k)) q.set(k, state[k]);
+  if (state.page === "hu-tao") for (const k of USED[state.tab]) if (state[k] !== START[k] || "abot".includes(k)) q.set(k, state[k]);
   history.replaceState(null, "", "#" + state.page + (state.page === "hu-tao" ? "/" + state.tab : "") + (q.size ? "?" + q : ""));
 }
 const set = change => { Object.assign(state, change); render(); };
@@ -52,9 +52,9 @@ function show(e, d, best, c) {
   tip.style.left = Math.max(8, Math.min(x + 12, innerWidth - tip.offsetWidth - 8)) + "px";
   tip.style.top = (y - tip.offsetHeight - 12 > 8 ? y - tip.offsetHeight - 12 : y + 24) + "px";
 }
-function row(d, best, name, small) {
+function row(d, best, name, small, scale = MAX) {
   const bar = el("div", "bar");
-  bar.style.width = `calc((100% - 72px) * ${d.dps / MAX})`;          // leaves room for the longest number
+  bar.style.width = `calc((100% - 72px) * ${d.dps / scale})`;          // leaves room for the longest number
   for (const [c, v] of Object.entries(d.chars)) { const s = el("div", "seg"); s.dataset.c = c; s.style.cssText = `flex:${v} 1 0;background:var(--${c})`; bar.append(s); }
   bar.tabIndex = 0; bar.setAttribute("role", "img");
   bar.setAttribute("aria-label", `${fmt(d.dps)} DPS: ` + Object.entries(d.chars).map(([c, v]) => `${NAMES[c]} ${fmt(v)}`).join(", "));
@@ -82,6 +82,101 @@ function matrix(id) {
     body.append(el("tr", "", el("td", "", WEAPONS[w][0]), ...SETS.map((_, a) => { const d = mine.find(d => d.a === a); return el("td", d === best ? "top-set" : "", d ? fmt(d.dps) : "–"); })));
   }
   return el("details", "", el("summary", "", "Every weapon with every artifact set"), el("div", "scroll", el("table", "", headings(["Weapon", ...SETS]), body)), el("p", "muted note", `The best set for each weapon is bold. The best result is ${fmt(top.dps)}.`));
+}
+
+// --- choosing one result ---
+const DIMS = [["v", "Version", d => VERSIONS[d.v]], ["c", "Constellation", d => "C" + d.c], ["t", "Team", d => TEAMS[d.t]], ["w", "Weapon", d => d.weapon], ["a", "Artifact set", d => d.set]];
+// Each list only offers what exists. The rest of the choice stays as close as it can.
+const side = (k, now, title) => el("div", "card", el("h3", "", title), ...DIMS.map(([dim, label, text], at) => {
+  const s = el("select"), found = MAIN.filter(d => at < 2 || d.v === now.v && (at < 3 || d.s === now.s));
+  const order = {v: Object.keys(VERSIONS), t: Object.keys(TEAMS)}[dim], values = [...new Set(found.map(d => d[dim]))].sort((x, y) => order ? order.indexOf(x) - order.indexOf(y) : x - y);
+  for (const v of values) { const o = el("option", "", text(found.find(d => d[dim] === v))); o.value = v; o.selected = v === now[dim]; s.append(o); }
+  s.onchange = () => {
+    const near = d => DIMS.reduce((n, [x], i) => n + (d[x] === now[x] ? [16, 8, 32, 4, 2][i] : 0), 0);
+    set({[k]: MAIN.filter(d => String(d[dim]) === s.value).reduce((x, y) => near(y) > near(x) ? y : x).id});
+    document.querySelectorAll(`#panel-${state.tab} select`)[(k === "b" ? DIMS.length : 0) + at].focus();
+  };
+  return el("label", "field", label, s);
+}));
+
+// --- the visitor's own artifacts ---
+// Every substat, with the average roll of the KQM standard: the KQMS build has 2 of each and the extra rolls.
+const SUBS = {"CRIT Rate": 3.31, "CRIT DMG": 6.62, "HP%": 4.96, "ATK%": 4.96, EM: 19.82, ER: 5.51, HP: 253.94, ATK: 16.54, "DEF%": 6.2, DEF: 19.68}, FLAT = ["HP", "ATK", "DEF", "EM"];
+const ELEMENTS = ["Pyro", "Hydro", "Electro", "Cryo", "Anemo", "Geo", "Dendro", "Physical"].map(e => e + " DMG");
+const PIECES = {Sands: ["HP%", "ATK%", "DEF%", "EM", "ER"], Goblet: ["Pyro DMG", "HP%", "ATK%", "DEF%", "EM", ...ELEMENTS.slice(1)], Circlet: ["CRIT Rate", "CRIT DMG", "HP%", "ATK%", "DEF%", "EM", "Healing"]};
+const fights = d => d.up.fights || 40;             // as many as the result it is compared with, with the same random numbers
+const own = {main: {}, subs: {}, edited: false, job: 0};
+const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
+
+function fillKqms() {
+  const d = MAIN.find(d => d.id === state.o), extra = Object.fromEntries(d.r.split(", ").map(x => [x.slice(x.indexOf(" ") + 1), parseInt(x)]));
+  Object.values(own.main).forEach((s, i) => s.value = d.m.split(" / ")[i]);
+  for (const name in SUBS) own.subs[name].value = +(SUBS[name] * (2 + (extra[name] || 0))).toFixed(2);
+  own.edited = false; clearOwn();
+}
+function swapOwn(from, to) { const focused = document.activeElement === from; from.hidden = true; to.hidden = false; own.bar.hidden = to === own.go; if (focused) to.focus(); }
+function stopOwn() {
+  if (!own.running) return;
+  own.running = false; own.job++;                  // later messages of this job are ignored
+  if (own.loaded) own.worker.postMessage(null); else { own.worker?.terminate(); own.worker = null; }
+  swapOwn(own.stop, own.go);
+}
+function clearOwn() { stopOwn(); own.say(""); own.result.replaceChildren(); for (const i of Object.values(own.subs)) i.removeAttribute("aria-invalid"); }
+function makeOwn() {
+  const edited = () => { own.edited = true; clearOwn(); };
+  for (const piece in PIECES) { const s = own.main[piece] = el("select"); s.append(...PIECES[piece].map(x => el("option", "", x))); s.onchange = edited; }
+  for (const name in SUBS) { const i = own.subs[name] = el("input"); i.inputMode = "decimal"; i.autocomplete = "off"; i.maxLength = 8; i.oninput = edited; }
+  own.go = el("button", "main", "Simulate"); own.stop = button("Stop", () => { stopOwn(); showOwn(); }); own.stop.hidden = true;
+  own.bar = el("progress"); own.bar.hidden = true; own.bar.setAttribute("aria-label", "Fights simulated");
+  own.status = el("p", "note"); own.status.setAttribute("role", "status"); own.say = (text, bad) => { own.status.textContent = text; own.status.className = "note" + (bad ? " bad" : ""); own.status.hidden = !text; };
+  own.result = el("div"); own.say("");
+  own.mains = el("div", "card", el("h3", "", "Your main stats"), ...Object.entries(own.main).map(([piece, s]) => el("label", "field", piece, s)),
+    el("p", "muted note", "All five artifacts count as 5-star and level 20. Four are from the set, and the fifth gives no set bonus."));
+  own.form = el("form", "card", el("h3", "", "Your substats"), el("p", "muted", "Add up each substat over all five artifacts, without the main stats. Leave a field empty if you have none. It starts with the KQMS build as an example."),
+    el("div", "subs", ...Object.entries(own.subs).map(([name, i]) => el("label", "", name.replace("%", "") + (FLAT.includes(name) ? "" : " %"), i))),
+    el("div", "filters", own.go, own.stop, button("Use the KQMS build", fillKqms), own.bar), own.status,
+    el("p", "muted note", "Your numbers stay in your browser. The first time, it downloads about 7 MB."));
+  own.form.noValidate = true; own.form.onsubmit = e => { e.preventDefault(); runOwn(); };
+}
+function runOwn() {
+  clearOwn(); const subs = {};
+  for (const [name, i] of Object.entries(own.subs)) {
+    const text = i.value.trim().replace(",", ".").replace(/\s*%$/, ""); if (!text) continue;
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(text)) { i.setAttribute("aria-invalid", "true"); i.focus(); return own.say(`${name}: write a number that isn't negative, such as ${fmt(+(SUBS[name] * 4).toFixed(1))}.`, true); }
+    subs[name] = +text;
+  }
+  if (location.protocol === "file:") return own.say("This doesn't work when the page is opened as a file. Run python frontend/build.py --serve and open the address it shows.", true);
+  own.d = MAIN.find(d => d.id === state.o); own.fights = []; own.running = true; const id = ++own.job;
+  own.bar.removeAttribute("value"); own.bar.max = fights(own.d); swapOwn(own.go, own.stop);
+  own.say(own.loaded ? "Simulating…" : "Getting the simulator ready…");
+  const fail = text => { stopOwn(); own.say(text, true); };
+  if (!own.worker) {
+    own.loaded = false;
+    try { own.worker = new Worker("worker.js", {type: "module"}); } catch { return fail("This browser can't run the simulator. A newer one can."); }
+  }
+  own.worker.onerror = () => { own.loaded = false; fail("The simulator didn't start. Try again, or use a newer browser."); };
+  own.worker.onmessage = ({data}) => {
+    if (data.id !== own.job || !own.running) return;
+    if (data.failed) return fail("The simulator couldn't be downloaded. Check your connection and try again.");
+    own.loaded = true;
+    if (data.crashed) { own.loaded = false; return fail("The simulator stopped with an error, so there is no result. Please report it below."); }
+    if (data.error) return fail(data.error);
+    own.fights.push(data.dps); own.bar.value = own.fights.length; if (own.fights.length === 1) own.say("Simulating…");
+    if (own.fights.length === fights(own.d)) stopOwn();
+    showOwn();
+  };
+  const s = own.d.up;
+  own.worker.postMessage({id, runs: fights(own.d), setup: {file: s.file, c: s.c, others: s.others, order: s.order},
+    row: {weapon: own.d.weapon, set: own.d.set, own: {main: Object.values(own.main).map(s => s.value), subs}}});
+}
+function showOwn() {
+  const n = own.fights.length, d = own.d, all = fights(d); if (!n) return own.say("Stopped.");
+  const each = own.fights[0].map((_, i) => mean(own.fights.map(f => f[i]))), mine = {dps: Math.round(each.reduce((a, b) => a + b)), chars: Object.fromEntries(d.up.order.map((c, i) => [c, Math.round(each[i])]))};
+  const best = highest([mine, d]), scale = Math.max(MAX, mine.dps), gap = mine.dps - d.dps, much = Math.abs(gap);
+  own.result.replaceChildren(el("h2", "", gap ? `${percent(mine.dps, d.dps)} against the KQMS build` : "The same as the KQMS build"), key([d]),
+    el("div", "card", row(mine, best, "Your artifacts", `${where(d)}, ${d.weapon}, ${d.short}`, scale), row(d, best, "KQMS artifacts", "The result on this website", scale),
+      el("p", "muted note", `${gap ? `${fmt(much)} DPS ${gap > 0 ? "more" : "less"}. ` : ""}${n === all ? `Both are the average of ${n} fights.` : `Yours is the average of ${n === 1 ? "1 fight" : n + " fights"}${own.running ? " so far" : ""}, the KQMS result of ${all}.${own.running ? "" : " With fewer fights, it is a little less exact."}`}`)));
+  if (!own.running) own.say(n < all ? `Stopped after ${n === 1 ? "1 fight" : n + " fights"}.` : `Done: ${fmt(mine.dps)} DPS.`);
 }
 
 // --- tabs ---
@@ -115,20 +210,7 @@ const views = {
     }
   },
   compare(p) {
-    const DIMS = [["v", "Version", d => VERSIONS[d.v]], ["c", "Constellation", d => "C" + d.c], ["t", "Team", d => TEAMS[d.t]], ["w", "Weapon", d => d.weapon], ["a", "Artifact set", d => d.set]];
     const [a, b] = [state.a, state.b].map(id => MAIN.find(d => d.id === id));
-    // Each list only offers what exists. The rest of the choice stays as close as it can.
-    const side = (k, now, title) => el("div", "card", el("h3", "", title), ...DIMS.map(([dim, label, text], at) => {
-      const s = el("select"), found = MAIN.filter(d => at < 2 || d.v === now.v && (at < 3 || d.s === now.s));
-      const order = {v: Object.keys(VERSIONS), t: Object.keys(TEAMS)}[dim], values = [...new Set(found.map(d => d[dim]))].sort((x, y) => order ? order.indexOf(x) - order.indexOf(y) : x - y);
-      for (const v of values) { const o = el("option", "", text(found.find(d => d[dim] === v))); o.value = v; o.selected = v === now[dim]; s.append(o); }
-      s.onchange = () => {
-        const near = d => DIMS.reduce((n, [x], i) => n + (d[x] === now[x] ? [16, 8, 32, 4, 2][i] : 0), 0);
-        set({[k]: MAIN.filter(d => String(d[dim]) === s.value).reduce((x, y) => near(y) > near(x) ? y : x).id});
-        document.querySelectorAll("#panel-compare select")[(k === "b" ? DIMS.length : 0) + at].focus();
-      };
-      return el("label", "field", label, s);
-    }));
     const swap = button("Swap", () => set({a: state.b, b: state.a}));
     const card = el("div", "card wide"), top = highest([a, b]), body = el("tbody");
     for (const d of [a, b]) card.append(row(d, top, TEAMS[d.t], `${where(d)}, ${d.weapon}, ${d.short}`));
@@ -139,6 +221,12 @@ const views = {
     p.append(el("h2", "", "Compare two results"), el("div", "sides", side("a", a, "First"), side("b", b, "Second")), el("div", "filters", swap), key([a, b]), card,
       el("div", "card scroll", el("table", "", headings(["DPS", "First", "Second", "Change", "%"]), body)),
       el("div", "card", el("h3", "", "First rotation"), steps(a.up.steps), el("h3", "", "Second rotation"), steps(b.up.steps)));
+  },
+  own(p) {
+    if (!own.form) makeOwn();
+    if (own.shown !== state.o) { own.shown = state.o; own.edited ? clearOwn() : fillKqms(); }
+    p.append(el("h2", "", "Simulate your own artifacts"), el("p", "", "Choose a team and fill in your Hu Tao's artifacts to see the team's DPS. The other characters keep their builds from this website."),
+      el("div", "sides", side("o", MAIN.find(d => d.id === state.o), "Team and gear"), own.mains), own.form, own.result);
   },
   numbers(p) {
     const find = el("input"); find.type = "search"; find.placeholder = "Find a team, weapon or set"; find.setAttribute("aria-label", find.placeholder); find.value = views.query || "";
@@ -178,7 +266,7 @@ const views = {
   },
   about(p) { p.append($("about").content.cloneNode(true)); },
 };
-const TABS = [["overview", "Overview"], ["teams", "Teams"], ["compare", "Compare"], ["numbers", "All results"], ["old", "Beta v1/v2"], ["about", "About"]];
+const TABS = [["overview", "Overview"], ["teams", "Teams"], ["own", "Your artifacts"], ["compare", "Compare"], ["numbers", "All results"], ["old", "Beta v1/v2"], ["about", "About"]];
 for (const [id, label] of TABS) {
   const b = button(label, () => set({tab: id})), p = el("div");
   b.id = "tab-" + id; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "panel-" + id);
