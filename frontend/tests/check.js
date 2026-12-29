@@ -27,6 +27,9 @@ tab("old"); ok("v1/v2 tab",P().querySelectorAll("section").length===setups(["v1"
 tab("about"); ok("about",T().includes("Staff of Homa counts"),"");
 go("#varka"); ok("Varka in development",$("#soon").innerText.includes("In development")&&$("#bar").hidden&&$("#panels").hidden,""); go("#xiao"); ok("Xiao in development",$("#soon").innerText.includes("Xiao"),"");
 go("#hu-tao/teams?t=yxs&v=live&c=2&s=2"); ok("link opens the same view",T().includes("Yelan, Xingqiu, Sucrose")||T().includes("Gilded")&&rows()===9,rows());
+let sent; const op=window.open; window.open=u=>{sent=new URL(u);}; const form=$("#request"), send=text=>{sent=null; $("#wish").value=text; form.requestSubmit(); return sent&&sent.searchParams;};
+ok("an empty request isn't sent",!send(""),sent); let r=send("Hu Tao & Furina #1\nC1"); ok("request opens a filled-in issue",sent.pathname==="/LtBaguette/Genshin-Simulator/issues/new"&&r.get("template")==="request.yml"&&r.get("what")==="Hu Tao & Furina #1\nC1"&&r.get("title")==="Request: Hu Tao & Furina #1",sent);
+form.elements.kind.value="problem"; r=send("Wrong number"); ok("problem keeps the view",r.get("template")==="website-problem.yml"&&r.get("view").includes("t=yxs"),sent); window.open=op;
 const th=document.documentElement.dataset.theme; $("#theme").click(); ok("theme switches",document.documentElement.dataset.theme!==th,"");
 fetch("/outcome",{method:"POST",body:out.join("\n")});
 })();

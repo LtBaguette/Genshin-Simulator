@@ -1,0 +1,16 @@
+name: Problem on the website
+description: A result looks wrong, or something on the website doesn't work
+labels: [bug, website]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong?
+      description: If a number looks wrong, say what you expected and why.
+    validations:
+      required: true
+  - type: input
+    id: view
+    attributes:
+      label: Link to the page
+      description: The address keeps your filters, so it opens the same view.

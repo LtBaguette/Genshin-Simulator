@@ -1,6 +1,6 @@
 name: Team, character, weapon or set
 description: Ask for something the simulator doesn't have yet
-labels: [enhancement]
+labels: [request]
 body:
   - type: textarea
     id: what
