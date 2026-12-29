@@ -2,6 +2,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from gsim.build import load_team
 from gsim.engine import Sim
@@ -192,6 +193,14 @@ class Beta(unittest.TestCase):
         self.assertAlmostEqual(attack()["atk"], 0.018 * hutao.total("hp"))
         hutao.hp_share = 0.6
         self.assertAlmostEqual(attack()["atk"], 0.008 * hutao.total("hp"))
+
+    def test_scarlet_sands_gains_no_stacks_off_the_field(self):
+        with patch.dict(WEAPONS, hutao="staffofthescarletsands"):
+            stays = play(["hutao E N1 C W900"], seconds=9).by_name["hutao"]
+            leaves = play(["hutao E N1 C", "zhongli W900"], seconds=9).by_name["hutao"]
+        dream = "Dream of the Scarlet Sands"
+        self.assertTrue(stays.has_buff(dream))
+        self.assertFalse(leaves.has_buff(dream))
 
     def test_jade_vista_counts_the_elements_of_the_others(self):
         path = Path(__file__).parent.parent / "teams" / "hutao-c1-7.4-beta-3.toml"
