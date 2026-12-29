@@ -27,6 +27,10 @@ The page compares with the numbers in `results.js`, so those must match the curr
 or `teams/`, run `python frontend/tests/results.py`. It simulates one result of every setup again and lists the ones
 that changed. `--all` checks every result.
 
+The slider fills in the substats for a number of useful rolls. It scales the CRIT Rate, CRIT DMG, HP% and EM rolls of
+the KQMS build (28 of its 40), and the other substats share what is left. The simulation only gets the totals, the
+same as when they are typed.
+
 ## Requests, visits and publishing
 
 The request box opens a GitHub issue with the message filled in, because the website has no server to store it.

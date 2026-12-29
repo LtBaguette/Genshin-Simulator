@@ -105,15 +105,31 @@ const SUBS = {"CRIT Rate": 3.31, "CRIT DMG": 6.62, "HP%": 4.96, "ATK%": 4.96, EM
 const ELEMENTS = ["Pyro", "Hydro", "Electro", "Cryo", "Anemo", "Geo", "Dendro", "Physical"].map(e => e + " DMG");
 const PIECES = {Sands: ["HP%", "ATK%", "DEF%", "EM", "ER"], Goblet: ["Pyro DMG", "HP%", "ATK%", "DEF%", "EM", ...ELEMENTS.slice(1)], Circlet: ["CRIT Rate", "CRIT DMG", "HP%", "ATK%", "DEF%", "EM", "Healing"]};
 const fights = d => d.up.fights || 40;             // as many as the result it is compared with, with the same random numbers
-const own = {main: {}, subs: {}, edited: false, job: 0};
+const own = {main: {}, subs: {}, job: 0};             // newMain and newSubs: changed by hand, so another setup keeps them
 const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
 
-function fillKqms() {
-  const d = MAIN.find(d => d.id === state.o), extra = Object.fromEntries(d.r.split(", ").map(x => [x.slice(x.indexOf(" ") + 1), parseInt(x)]));
-  Object.values(own.main).forEach((s, i) => s.value = d.m.split(" / ")[i]);
-  for (const name in SUBS) own.subs[name].value = +(SUBS[name] * (2 + (extra[name] || 0))).toFixed(2);
-  own.edited = false; clearOwn();
+// The slider. A KQMS build has 40 rolls, and Hu Tao's always has 28 of them in these four substats.
+const USEFUL = ["CRIT Rate", "CRIT DMG", "HP%", "EM"], OTHERS = ["ER", "ATK%", "HP", "ATK", "DEF%", "DEF"], KQMS = 28, ROLLS = 40;
+function rollsFor(n) {
+  const extra = Object.fromEntries(MAIN.find(d => d.id === state.o).r.split(", ").map(x => [x.slice(x.indexOf(" ") + 1), parseInt(x)]));
+  // The useful ones keep the proportions of the KQMS build, in whole rolls. The others share the rest: with few left, the best ones keep theirs.
+  const exact = USEFUL.map(s => (2 + (extra[s] || 0)) * n / KQMS), rolls = exact.map(Math.floor), left = ROLLS - n;
+  const most = exact.map((x, i) => [x - rolls[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (const [, i] of most.slice(0, n - rolls.reduce((a, b) => a + b))) rolls[i]++;
+  const rest = OTHERS.map((_, i) => left < 12 ? Math.max(0, Math.min(2, left - 2 * i)) : Math.floor(left / 6) + (i < left % 6));
+  return Object.fromEntries([...USEFUL.map((s, i) => [s, rolls[i]]), ...OTHERS.map((s, i) => [s, rest[i]])]);
 }
+const typed = i => { const text = i.value.trim().replace(",", ".").replace(/\s*%$/, ""); return !text ? 0 : /^(\d+\.?\d*|\.\d+)$/.test(text) ? +text : NaN; };
+function fillRolls() {
+  const n = +own.slider.value; for (const [name, count] of Object.entries(rollsFor(n))) own.subs[name].value = count ? +(SUBS[name] * count).toFixed(2) : "";
+  own.newSubs = false; own.count(n); clearOwn();
+}
+function countRolls() {
+  const n = USEFUL.reduce((sum, name) => sum + typed(own.subs[name]) / SUBS[name], 0); if (n >= 0) own.slider.value = Math.round(n);
+  own.count(n);
+}
+function fillMain() { const main = MAIN.find(d => d.id === state.o).m.split(" / "); Object.values(own.main).forEach((s, i) => s.value = main[i]); own.newMain = false; }
+function fillKqms() { fillMain(); own.slider.value = KQMS; fillRolls(); }
 function swapOwn(from, to) { const focused = document.activeElement === from; from.hidden = true; to.hidden = false; own.bar.hidden = to === own.go; if (focused) to.focus(); }
 function stopOwn() {
   if (!own.running) return;
@@ -123,16 +139,20 @@ function stopOwn() {
 }
 function clearOwn() { stopOwn(); own.say(""); own.result.replaceChildren(); for (const i of Object.values(own.subs)) i.removeAttribute("aria-invalid"); }
 function makeOwn() {
-  const edited = () => { own.edited = true; clearOwn(); };
-  for (const piece in PIECES) { const s = own.main[piece] = el("select"); s.append(...PIECES[piece].map(x => el("option", "", x))); s.onchange = edited; }
-  for (const name in SUBS) { const i = own.subs[name] = el("input"); i.inputMode = "decimal"; i.autocomplete = "off"; i.maxLength = 8; i.oninput = edited; }
+  for (const piece in PIECES) { const s = own.main[piece] = el("select"); s.append(...PIECES[piece].map(x => el("option", "", x))); s.onchange = () => { own.newMain = true; clearOwn(); }; }
+  for (const name in SUBS) { const i = own.subs[name] = el("input"); i.inputMode = "decimal"; i.autocomplete = "off"; i.maxLength = 8; i.oninput = () => { own.newSubs = true; countRolls(); clearOwn(); }; }
+  own.slider = el("input"); Object.assign(own.slider, {type: "range", min: 15, max: 38, step: 1, value: KQMS, oninput: fillRolls});
+  const worth = el("b"); own.count = n => { const text = isNaN(n) ? "–" : `${+n.toFixed(1)}${Math.abs(n - KQMS) < .05 ? " (KQMS)" : ""}`; worth.textContent = text; own.slider.setAttribute("aria-valuetext", text); };
   own.go = el("button", "main", "Simulate"); own.stop = button("Stop", () => { stopOwn(); showOwn(); }); own.stop.hidden = true;
   own.bar = el("progress"); own.bar.hidden = true; own.bar.setAttribute("aria-label", "Fights simulated");
   own.status = el("p", "note"); own.status.setAttribute("role", "status"); own.say = (text, bad) => { own.status.textContent = text; own.status.className = "note" + (bad ? " bad" : ""); own.status.hidden = !text; };
   own.result = el("div"); own.say("");
   own.mains = el("div", "card", el("h3", "", "Your main stats"), ...Object.entries(own.main).map(([piece, s]) => el("label", "field", piece, s)),
     el("p", "muted note", "All five artifacts count as 5-star and level 20. Four are from the set, and the fifth gives no set bonus."));
-  own.form = el("form", "card", el("h3", "", "Your substats"), el("p", "muted", "Add up each substat over all five artifacts, without the main stats. Leave a field empty if you have none. It starts with the KQMS build as an example."),
+  own.form = el("form", "card", el("h3", "", "Your substats"), el("label", "slider", el("span", "", "Useful rolls"), own.slider, worth),
+    el("p", "muted", el("b", "", "The quick way: "), "move the slider to say how good your artifacts are. It counts the rolls in CRIT Rate, CRIT DMG, HP% and EM. KQMS has 28, out of 40 rolls in total."),
+    el("p", "muted note", el("b", "", "This is an estimate. "), "KQMS counts every roll as an average one, which is 85% of the highest. In the game a roll gives 70, 80, 90 or 100%, so 28 real rolls can be worth anything from 23 to 33 here. The slider also keeps the KQMS mix of stats, and yours may be different. For your real artifacts, use the exact way."),
+    el("p", "muted exact", el("b", "", "The exact way: "), "add up each substat over all five artifacts, without the main stats. Leave a field empty if you have none. The slider then shows how many average rolls that is worth."),
     el("div", "subs", ...Object.entries(own.subs).map(([name, i]) => el("label", "", name.replace("%", "") + (FLAT.includes(name) ? "" : " %"), i))),
     el("div", "filters", own.go, own.stop, button("Use the KQMS build", fillKqms), own.bar), own.status,
     el("p", "muted note", "Your numbers stay in your browser. The first time, it downloads about 7 MB."));
@@ -141,9 +161,9 @@ function makeOwn() {
 function runOwn() {
   clearOwn(); const subs = {};
   for (const [name, i] of Object.entries(own.subs)) {
-    const text = i.value.trim().replace(",", ".").replace(/\s*%$/, ""); if (!text) continue;
-    if (!/^(\d+\.?\d*|\.\d+)$/.test(text)) { i.setAttribute("aria-invalid", "true"); i.focus(); return own.say(`${name}: write a number that isn't negative, such as ${fmt(+(SUBS[name] * 4).toFixed(1))}.`, true); }
-    subs[name] = +text;
+    const value = typed(i); if (!i.value.trim()) continue;
+    if (isNaN(value)) { i.setAttribute("aria-invalid", "true"); i.focus(); return own.say(`${name}: write a number that isn't negative, such as ${fmt(+(SUBS[name] * 4).toFixed(1))}.`, true); }
+    subs[name] = value;
   }
   if (location.protocol === "file:") return own.say("This doesn't work when the page is opened as a file. Run python frontend/build.py --serve and open the address it shows.", true);
   own.d = MAIN.find(d => d.id === state.o); own.fights = []; own.running = true; const id = ++own.job;
@@ -224,8 +244,8 @@ const views = {
   },
   own(p) {
     if (!own.form) makeOwn();
-    if (own.shown !== state.o) { own.shown = state.o; own.edited ? clearOwn() : fillKqms(); }
-    p.append(el("h2", "", "Simulate your own artifacts"), el("p", "", "Choose a team and fill in your Hu Tao's artifacts to see the team's DPS. The other characters keep their builds from this website."),
+    if (own.shown !== state.o) { own.shown = state.o; if (!own.newMain && !own.newSubs) fillMain(); own.newSubs ? clearOwn() : fillRolls(); }
+    p.append(el("h2", "", "Simulate your own artifacts"), el("p", "", "Choose a team and say how good your Hu Tao's artifacts are, or fill them in exactly, to see the team's DPS. The other characters keep their builds from this website."),
       el("div", "sides", side("o", MAIN.find(d => d.id === state.o), "Team and gear"), own.mains), own.form, own.result);
   },
   numbers(p) {
