@@ -19,7 +19,7 @@ from .timeline import Timeline
 FOREVER = math.inf
 
 TALENT_TAGS = {"normal", "charge", "plunge", "skill", "burst"}
-LIYUE = {"hutao", "pingmo", "xiangling", "xingqiu", "yelan", "zhongli"}      # of those we have
+LIYUE = {"hutao", "pingmo", "xiangling", "xianyun", "xingqiu", "yelan", "zhongli"}      # of those we have
 STELLAR_TAGS = {"stellar-conduct", "stellar-swirl"}
 
 

@@ -7,8 +7,9 @@ from .odette import Odette
 from .pingmo import Pingmo
 from .prune import Prune
 from .varka import Varka
+from .xianyun import Xianyun
 from .yelan import Yelan
 from .zhongli import Zhongli
 
 KITS = {kit.name: kit for kit in (Varka, Durin, Prune, Nicole, Odette, HuTao, Yelan, Mona, Zhongli,
-                                  Pingmo)}
+                                  Pingmo, Xianyun)}

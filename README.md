@@ -22,8 +22,8 @@ The website with the results is in [frontend/](frontend/). Open `frontend/index.
 
 ## Supported so far
 - **Characters:** Bennett, Collei, Durin (C1), Fischl, Hu Tao (C5), Kaeya, Mona (C3), Nicole (C0), Odette,
-  Pingmo (C0, 7.4 beta only), Prune, Sucrose, Varka (C2), Xiangling, Xingqiu, Yelan (C0) and Zhongli (C0).
-  Up to C6 unless noted.
+  Pingmo (C0, 7.4 beta only), Prune, Sucrose, Varka (C2), Xiangling, Xianyun, Xingqiu, Yelan (C0) and
+  Zhongli (C0). Up to C6 unless noted.
 - **Weapons and artifact sets:** more than 80 weapons, and more than 50 sets, 23 of them with only their
   2-piece effect
 - **Reactions:** all of them, including Stellar and Lunar reactions. Only the Lunar ones have not been
@@ -97,8 +97,8 @@ A scanner's export in the GOOD format can bring in your whole account: save it a
 and write `artifacts = "equipped"` for what each character wears in the game.
 
 **Unreleased versions:** `version = "7.4 beta 1"` (or `2`, or `3`) at the top of a team file uses the
-buffs Hu Tao, Yelan and Zhongli get in that beta, and is needed for Pingmo. They are unofficial and can
-still change. Without it, the live game is used.
+buffs Hu Tao, Xianyun, Yelan and Zhongli get in that beta, and is needed for Pingmo. They are unofficial
+and can still change. Without it, the live game is used.
 
 **Variants** list only what changes:
 
