@@ -2,7 +2,7 @@
 const {rows: DATA, setups: SETUPS, weapons: WEAPONS, sets: SETS} = RESULTS;
 const NAMES = {hutao: "Hu Tao", yelan: "Yelan", fischl: "Fischl", mona: "Mona", nicole: "Nicole", pingmo: "Pingmo", zhongli: "Zhongli", sucrose: "Sucrose", xingqiu: "Xingqiu"};
 const VERSIONS = {v3: "7.4 beta v3", live: "Live", v1: "7.4 beta v1/v2"};
-const TEAMS = {zp: "Yelan, Zhongli, Pingmo", ypn: "Yelan, Pingmo, Nicole", hex: "Hexslop: Yelan, Fischl, Mona", ymn: "Yelan, Mona, Nicole", xzp: "Xingqiu, Zhongli, Pingmo", yxz: "Yelan, Xingqiu, Zhongli", yxs: "Yelan, Xingqiu, Sucrose"};
+const TEAMS = {zp: "Yelan, Zhongli, Pingmo", ypn: "Yelan, Pingmo, Nicole", hex: "Hexslop: Yelan, Fischl, Mona", ymn: "Hexslop: Yelan, Mona, Nicole", xzp: "Xingqiu, Zhongli, Pingmo", yxz: "Yelan, Xingqiu, Zhongli", yxs: "Yelan, Xingqiu, Sucrose"};
 const CHARS = [["hu-tao", "Hu Tao"], ["varka", "Varka", 1], ["xiao", "Xiao", 1]];
 
 const $ = id => document.getElementById(id), fmt = n => n.toLocaleString("en-US");
@@ -103,7 +103,7 @@ const views = {
   },
   teams(p) {
     const ids = Object.keys(SETUPS).filter(id => SETUPS[id].t === state.t && MAIN.some(d => d.s === id && fits(d, "w")));
-    p.append(el("h2", "", "Hu Tao with " + TEAMS[state.t].replace("Hexslop: ", "") + (state.t === "hex" ? " (Hexslop)" : "")));
+    p.append(el("h2", "", "Hu Tao with " + TEAMS[state.t].replace("Hexslop: ", "") + (TEAMS[state.t].startsWith("Hexslop") ? " (Hexslop)" : "")));
     if (!ids.length) return p.append(reset());
     p.append(key(MAIN.filter(d => ids.includes(d.s))));
     for (const id of ids) {
@@ -143,7 +143,7 @@ const views = {
   numbers(p) {
     const find = el("input"); find.type = "search"; find.placeholder = "Find a team, weapon or set"; find.setAttribute("aria-label", find.placeholder); find.value = views.query || "";
     const COLS = [["Team", d => TEAMS[d.t], 1], ["C", d => "C" + d.c, 1], ["Version", d => VERSIONS[d.v].replace("7.4 ", ""), 1], ["Weapon", d => d.name, 1], ["Set", d => d.short, 1], ["Team DPS", d => d.dps], ...Object.keys(NAMES).map(c => [NAMES[c], d => d.chars[c] || 0])];
-    const table = el("table"), count = el("p", "muted note"), sort = views.sort ||= [5, -1];
+    const table = el("table", "results"), count = el("p", "muted note"), sort = views.sort ||= [5, -1];
     const rows = () => DATA.filter(d => fits(d) && find.value.toLowerCase().split(/\s+/).every(w => COLS.slice(0, 5).map(c => c[1](d)).join(" ").toLowerCase().includes(w)))
       .sort((x, y) => { const f = COLS[sort[0]][1], a = f(x), b = f(y); return sort[1] * (typeof a === "string" ? a.localeCompare(b) : a - b) || y.dps - x.dps; });
     const draw = () => {
