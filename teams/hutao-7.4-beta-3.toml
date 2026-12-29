@@ -9,7 +9,7 @@ rotation = [
     "yelan E N2 Q",
     "fischl E? | Q?",
     "mona Q? E N1",
-    "hutao E N3 C D N3 C D N3 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C",
+    "hutao E N3 C D N3 C D N3 C D N2 C D N2 C D N2 C D N2 C D N2 C",
 ]
 
 [fight]
@@ -95,7 +95,7 @@ rotation = [
     "yelan E N2 Q?",
     "fischl E? | Q?",
     "mona Q? E N1",
-    "hutao E N3 C D N3 C D N3 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C",
+    "hutao E N3 C D N3 C D N3 C D N2 C D N2 C D N2 C D N2 C D N2 C",
 ]
 characters.yelan.weapon = { name = "skywardharp", refinement = 1 }
 characters.yelan.artifacts = { sands = "hp%", circlet = "cd", rolls = { er = 10, cr = 8, cd = 2 } }

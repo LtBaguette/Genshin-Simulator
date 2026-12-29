@@ -107,6 +107,13 @@ def thrilling_tales(sim, wearer, refinement):
     sim.on("swap", on_swap)
 
 
+@weapon("balladofthefjords", "polearm")
+def ballad_of_the_fjords(sim, wearer, refinement):
+    def bonus():
+        return {"em": 90 + 30 * refinement} if len({c.element for c in sim.characters}) >= 3 else None
+    wearer.buff("Ballad of the Fjords", FOREVER, bonus)
+
+
 # --- artifact sets -------------------------------------------------------------------------
 
 @artifact_set("adaycarvedfromrisingwinds")
