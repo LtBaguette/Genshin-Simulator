@@ -1,8 +1,10 @@
 """Xianyun and the weapons that suit her."""
 import unittest
 
-from gsim.engine import Hit
+from gsim.engine import Hit, Sim
+from gsim.errors import RotationError, UnsupportedMechanic
 from tests.test_hutao_team import WEAPONS, hits, play
+from tools.compare_gcsim import export
 
 WEAPONS["xianyun"] = "magicguide"
 
@@ -77,6 +79,49 @@ class Starwicker(unittest.TestCase):
         self.assertAlmostEqual(hits(sim, "Stars Gather at Dusk")[0]["talent %"], 194.4, places=1)
 
 
+class RealPlunges(unittest.TestCase):
+    def test_eight_assisted_plunges_and_then_no_more_high_jumps(self):
+        sim = play(["yelan E", "xianyun Q", "hutao while high-jump: J PH", "hutao W9999"], seconds=20)
+        plunges = hits(sim, "High Plunge")
+        self.assertEqual(len(plunges), 8)
+        self.assertEqual(len(hits(sim, "Starwicker")), 8)
+        xianyun, hutao = sim.by_name["xianyun"], sim.by_name["hutao"]
+        for hit in plunges:
+            self.assertAlmostEqual(hit["flat damage"], 2 * xianyun.atk(), delta=0.1)
+        self.assertFalse(hutao.has_status("high-jump"))
+        self.assertAlmostEqual(plunges[0]["damage"], (hutao.talent("normal", 12) * hutao.atk() + 2 * xianyun.atk())
+                               * (1 + hutao.stat("cr") * hutao.stat("cd")) * 190 / 390 * 0.9, delta=0.2)
+
+    def test_high_jumps_also_end_with_starwicker(self):
+        sim = play(["xianyun Q", "hutao W1000 J N1 W9999"], seconds=20)
+        self.assertEqual(sim.by_name["xianyun"].assistance, 8)                 # it was a normal jump
+        with self.assertRaises(RotationError):
+            play(["xianyun Q", "hutao W1000 J PH"], seconds=20)
+
+    def test_the_hit_on_the_way_down_uses_no_stack(self):
+        team = play(["xianyun Q", "hutao J PH W9999"], seconds=5).team
+        team.fight.plunge_collision = True
+        sim = Sim(team, log=True).run()
+        self.assertEqual(hits(sim, "Plunge Collision")[0]["flat damage"], 0)
+        self.assertEqual(sim.by_name["xianyun"].assistance, 7)
+
+    def test_the_wave_follows_a_leap_and_nothing_else(self):
+        for rotation in (["xianyun E PH W9999"], ["xianyun E PL W9999"]):
+            sim = play(rotation, seconds=3)
+            self.assertEqual(len(hits(sim, "Driftcloud Wave (1)")), 1)
+        sim = play(["xianyun E E E PH N1 W9999"], seconds=6)
+        frames = {kind: frame for frame, _, kind in sim.actions}
+        self.assertEqual(frames["N"] - frames["PH"], 66)
+        self.assertAlmostEqual(hits(sim, "Driftcloud Wave (3)")[0]["time"] * 60, frames["PH"] + 46, delta=0.1)
+        with self.assertRaises(UnsupportedMechanic):
+            play(["xianyun J PH"], seconds=3)
+
+    def test_gcsim_gets_no_second_xianyun(self):
+        config = export(play(["xianyun E PH Q", "hutao J PH W9999"], seconds=5).team, 10)
+        self.assertEqual(config.count("xianyun char"), 1)
+        self.assertIn("xianyun high_plunge;", config)
+
+
 class Beta(unittest.TestCase):
     def test_starwicker_lowers_the_res_of_the_active_characters_element(self):
         for version, expected in (("live", 0.10), ("7.4 beta 1", -0.30), ("7.4 beta 3", -0.30)):
@@ -120,7 +165,7 @@ class DriftcloudWave(unittest.TestCase):
     def wave(self, leaps=1, cons=0, version="live"):
         sim = play(["hutao E", "xianyun " + "E " * leaps + "W9999"], seconds=2 + leaps / 5,
                    cons={"xianyun": cons}, version=version)
-        sim.by_name["xianyun"].driftcloud_wave()
+        sim.by_name["xianyun"].plunge("PH")
         forward(sim, 50)
         return sim
 
@@ -160,7 +205,7 @@ class DriftcloudWave(unittest.TestCase):
     def test_it_uses_up_a_stack_and_c4_gives_it_back_in_the_beta(self):
         for version, left in (("live", 7), ("7.4 beta 3", 8)):
             sim = play(["hutao E", "xianyun Q E W9999"], seconds=5, cons={"xianyun": 4}, version=version)
-            sim.by_name["xianyun"].driftcloud_wave()
+            sim.by_name["xianyun"].plunge("PH")
             forward(sim, 50)
             self.assertEqual(sim.by_name["xianyun"].assistance, left)
             self.assertGreater(hits(sim, "Driftcloud Wave (1)")[0]["flat damage"], 0)
@@ -172,7 +217,7 @@ class DriftcloudWave(unittest.TestCase):
         sim = play(["xianyun Q E W9999"], seconds=3, cons={"xianyun": 6})
         xianyun = sim.by_name["xianyun"]
         self.assertEqual(xianyun.free_skills, 7)
-        xianyun.driftcloud_wave()
+        xianyun.plunge("PH")
         forward(sim, 200)
         self.assertEqual(xianyun.skill_cd.charges, 2)
         self.assertEqual(xianyun.energy, 0)

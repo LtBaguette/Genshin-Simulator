@@ -1,7 +1,8 @@
 """Xianyun (Anemo, catalyst), up to C6.
 
-Each Skill press is a leap, up to three before she has to land. A Plunging Attack then becomes a
-Driftcloud Wave, which is stronger after more leaps and raises the CRIT Rate of everyone's plunges.
+Each Skill press is a leap, up to three before she has to land. A Plunging Attack after that ("E PH", or
+PL, which is the same here) becomes a Driftcloud Wave, which is stronger after more leaps and raises the
+CRIT Rate of everyone's plunges.
 
 Her Burst calls Starwicker with 8 stacks of Adeptal Assistance. While it has stacks, the active
 character jumps higher, and each time they land a plunge it uses one up to attack too and adds damage
@@ -10,7 +11,7 @@ from her ATK to the plunge.
 In the 7.4 betas, which are the same for her, Storm Pinion also raises CRIT DMG. Accord makes
 Starwicker last longer, and with Grand Accord it lowers the RES to the active character's element.
 """
-from ..engine import Action, Character, FOREVER, Hit
+from ..engine import Action, Character, FOREVER, Hit, PLUNGES
 
 NORMAL_HITS = [12, 14, 34, 38]
 NORMAL_NEXT = [{"N": 17, "C": 17}, {"N": 24, "C": 23}, {"N": 40, "C": 40}, {"N": 93, "C": 91}]
@@ -18,9 +19,9 @@ PROJECTILE_FLIGHT = 10
 CHARGE_WINDUP = 14                          # skipped after a Normal Attack
 
 # For one, two and three leaps.
-LEAP_NEXT = [{"P": 14, "E": 14, "swap": 36, "D": 39, "Q": 40, "J": 41, "N": 221, "*": 244},
-             {"P": 15, "E": 15, "swap": 59, "D": 60, "Q": 60, "J": 60, "*": 243},
-             {"P": 18, "E": 128, "swap": 126, "D": 130, "Q": 126, "J": 129, "*": 178}]
+LEAP_NEXT = [{"PL": 14, "PH": 14, "E": 14, "swap": 36, "D": 39, "Q": 40, "J": 41, "N": 221, "*": 244},
+             {"PL": 15, "PH": 15, "E": 15, "swap": 59, "D": 60, "Q": 60, "J": 60, "*": 243},
+             {"PL": 18, "PH": 18, "E": 128, "swap": 126, "D": 130, "Q": 126, "J": 129, "*": 178}]
 LEAP_STATE = [220, 238, 179]                # how long after a leap she can still use the wave
 WAVE_HITS = [35, 40, 46]
 WAVE_NEXT = [{"swap": 49, "D": 51, "Q": 54, "E": 56, "J": 56, "C": 49, "N": 57, "*": 65},
@@ -34,9 +35,11 @@ class Xianyun(Character):
     energy_cost, normal_hits = 70, 4
     implemented_constellations = 6
     skill_constellation, burst_constellation = 5, 3
-    first_attack_delay = 10
+    first_attack_delay = first_throw_delay = 10
     accord_sides = ("yin",)
-    notes = "Her healing is not simulated, so C4 does nothing in the live game."
+    notes = ("Her healing is not simulated, so C4 does nothing in the live game, and Hu Tao stays below half "
+             "HP more often than in the game, which makes her too strong. Xianyun's own plunges are included "
+             "only after her Skill.")
 
     def start(self):
         self.accord = self.enlightened and self.sim.accord
@@ -75,6 +78,8 @@ class Xianyun(Character):
                 return None
             if self.leaps and self.skill_cd.charges < 2 - self.free_leaps:   # these leaps still need one
                 return "cooldown"
+        if kind in PLUNGES and self.leaps:
+            return None
         return super().why_not_ready(kind)
 
     def skill(self):
@@ -97,7 +102,7 @@ class Xianyun(Character):
         # Without a wave, the cooldown starts when she can no longer use one, and is shorter.
         self.after(LEAP_STATE[index], lambda: this == self.leap and self._cool_down(9))
         cancels = LEAP_NEXT[index]
-        return Action("E", cancels, cancels["P"], cancels["*"])
+        return Action("E", cancels, cancels["PH"], cancels["*"])
 
     def _cool_down(self, seconds):
         self.leaps = 0
@@ -105,7 +110,8 @@ class Xianyun(Character):
         if not self.free_leaps:
             self.skill_cd.use(self.sim.now, seconds * 60)
 
-    def driftcloud_wave(self):
+    def plunge(self, kind):
+        """The Driftcloud Wave. Plunges after a jump are not included."""
         index, free = self.leaps - 1, self.free_leaps
         self._cool_down(12)
 
@@ -115,7 +121,7 @@ class Xianyun(Character):
             self._gain_pinion()
             if self.enlightened and self.constellation >= 4 and self.recovered < 2 and self.has_starwicker:
                 self.recovered += 1
-                self.assistance += 1
+                self._set_assistance(self.assistance + 1)
             if self.accord and self.constellation >= 6:
                 self.sim.enemy.lower_def("They Call Her Cloud Retainer", 0.30, 16 * 60)
         extra = {"cd": WAVE_CRIT_DMG[index]} if self.constellation >= 6 else {}
@@ -146,11 +152,6 @@ class Xianyun(Character):
     def has_starwicker(self):
         return self.sim.now < self.starwicker_until
 
-    @property
-    def assisting(self):
-        """Whether the active character jumps higher."""
-        return self.has_starwicker and self.assistance > 0
-
     def burst(self):
         self.sim.hit(Hit(self, "Stars Gather at Dusk", "anemo", self.talent("burst", 1), tag="burst",
                          gauge=1), 75)
@@ -160,22 +161,34 @@ class Xianyun(Character):
         return Action("Q", {"swap": 99, "N": 101, "E": 101, "D": 101, "C": 102, "*": 103}, 99, 103)
 
     def _call_starwicker(self):
-        self.assistance, self.recovered = 8, 0
+        self.recovered = 0
         self.starwicker_until = self.sim.now + (20 if self.accord else 16) * 60
+        self._set_assistance(8)
         if self.constellation >= 6:
             self.free_skills = 8
             self.set_status("free skills", 16 * 60)
 
+    def _set_assistance(self, stacks):
+        """Everyone can jump high as long as there are stacks."""
+        self.assistance = stacks
+        for each in self.sim.characters:
+            if stacks:
+                each.set_status("high-jump", self.starwicker_until - self.sim.now, hitlag=False)
+            else:
+                each.statuses.pop("high-jump", None)
+
     def _assist(self, hit):
         """The active character lands a plunge. The hits on the way down apply no element."""
-        if hit.tag != "plunge" or hit.gauge <= 0 or hit.owner is not self.sim.active or not self.assisting:
+        if hit.tag != "plunge" or hit.gauge <= 0 or hit.owner is not self.sim.active:
+            return
+        if not self.has_starwicker or not self.assistance:
             return
         # One shockwave every 0.4 s for each character, or two for the 7.4 beta.
         recent = [t for t in self.shockwaves.get(hit.owner, ()) if self.sim.now - t < 24]
         if len(recent) >= (2 if self.enlightened else 1):
             return
         self.shockwaves[hit.owner] = recent + [self.sim.now]
-        self.assistance -= 1
+        self._set_assistance(self.assistance - 1)
         share, most = (4, 18000) if self.constellation >= 2 else (2, 9000)
         hit.flat += min(share * self.atk(), most)
         self.sim.hit(Hit(self, "Starwicker", "anemo", self.talent("burst", 2), tag="burst", gauge=1,
