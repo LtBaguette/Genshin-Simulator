@@ -27,27 +27,33 @@ jobs:
           python-version: "3.14"
       - run: python frontend/tests/test.py
 
-  publish:
-    name: Publish
+  upload:
+    name: Upload
     needs: website
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rm -r frontend/tests frontend/README.md
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend
+
+  # Separate from the upload, so that publishing alone can be run again if it fails.
+  publish:
+    name: Publish
+    needs: upload
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - run: rm -r frontend/tests frontend/README.md
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: frontend
       - id: deploy
         uses: actions/deploy-pages@v5

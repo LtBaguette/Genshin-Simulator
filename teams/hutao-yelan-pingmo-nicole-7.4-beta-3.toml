@@ -97,7 +97,7 @@ characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 8, c
 
 [variants."Staff of the Scarlet Sands R1"]
 characters.hutao.weapon = { name = "staffofthescarletsands", refinement = 1 }
-characters.hutao.artifacts = { sets = { gildeddreams = 4 }, sands = "em", circlet = "cd", rolls = { cr = 10, cd = 8, em = 2 } }
+characters.hutao.artifacts = { sands = "em", circlet = "cd", rolls = { cr = 10, cd = 8, em = 2 } }
 
 [variants."White Tassel R5"]
 characters.hutao.weapon = { name = "whitetassel", refinement = 5 }

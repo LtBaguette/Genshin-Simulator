@@ -69,6 +69,7 @@ th{font-weight:600}
 th:first-child,td:first-child,.l{text-align:left}
 th button{border:0;background:none;padding:0;min-height:0;font-weight:600;white-space:nowrap}
 th[aria-sort=ascending] button::after{content:" ↑"}th[aria-sort=descending] button::after{content:" ↓"}
+.results td:first-child{white-space:normal;min-width:130px}
 .build{min-width:880px}
 .build td,.build th{text-align:left;white-space:normal;vertical-align:top}.build td:first-child{white-space:nowrap}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:14px}
@@ -77,6 +78,7 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 20px;margin:8px 0 
 #request{margin:0 0 32px}#request h2{margin-top:0}#request p{margin-bottom:12px}#request>label{display:block;font-size:14px;margin:12px 0 4px}
 textarea{display:block;width:100%;font:inherit;font-size:14px;color:var(--text);background:var(--page);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}
 .send{display:flex;align-items:center;gap:8px 16px;margin-top:12px}.send .muted{max-width:72ch}
+#github-help{margin-top:16px;font-size:14px}#github-help summary{cursor:pointer;font-weight:600}#github-help p{margin:8px 0;max-width:72ch}#github-help ol{margin:8px 0;padding-left:24px;max-width:72ch}#github-help li{margin:4px 0}
 .main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 footer{border-top:1px solid var(--line);padding:16px 0 40px}
 #tip{position:fixed;pointer-events:none;background:var(--text);color:var(--surface);padding:8px 12px;border-radius:6px;font-size:13px;display:none;z-index:3}

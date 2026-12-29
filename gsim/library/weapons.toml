@@ -219,7 +219,7 @@ effects = [
 [staffofthescarletsands]
 effects = [
     { name = "Heat Haze at Horizon's End", stats = { atk = "{0}" }, of = "em", per = 100 },
-    { name = "Dream of the Scarlet Sands", when = "skill hit", seconds = 10, stacks = 3, stats = { atk = "{1}" }, of = "em", per = 100 },
+    { name = "Dream of the Scarlet Sands", when = "skill hit", while = "on field", seconds = 10, stacks = 3, stats = { atk = "{1}" }, of = "em", per = 100 },
 ]
 [skywardspine]
 effects = [
