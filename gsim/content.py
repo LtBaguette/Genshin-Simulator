@@ -174,7 +174,10 @@ class Content:
         self.kits, self.weapons, self.sets = dict(KITS), dict(WEAPONS), dict(SETS)
         self.weapon_types = {name: facts["type"] for name, facts in self.weapon_facts.items()}
         self.weapon_types |= WEAPON_TYPES
-        self.character_stats, self.weapon_stats = {}, {}       # numbers for invented ones
+        # Numbers for characters and weapons the official data doesn't have.
+        self.character_stats = {name: kit.own_stats for name, kit in KITS.items()
+                                if hasattr(kit, "own_stats")}
+        self.weapon_stats = {}
         self.two_piece_only = set()
         custom = Path(custom) if custom else CUSTOM
         shared = {}                                    # weapons that "like" can point at

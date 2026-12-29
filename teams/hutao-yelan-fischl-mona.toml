@@ -1,0 +1,87 @@
+# Hu Tao on Shimenawa's Reminiscence with double Hydro and Fischl. Fischl and Mona are both Hexerei
+# characters, which gives Hu Tao ATK and EM, longer Omens and Celestial Gift's full effect.
+# The artifacts are good but made up (KQM standards). Talents are a guess too.
+name = "Hu Tao C2, Yelan C0, Fischl C6, Mona C3"
+
+# Hu Tao's combo is ten N2C with dash cancels. Faster N1C combos run into the dash cooldown. Her own
+# Burst is left out: it costs more time than it is worth here.
+rotation = [
+    "yelan E Q",
+    "fischl E? | Q?",
+    "mona Q? E N1",
+    "hutao E N2 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C",
+]
+
+[fight]
+duration = 200
+enemy_level = 100
+enemy_res = 10
+
+[characters.hutao]
+level = 90
+constellation = 2
+talents = [10, 10, 8]
+weapon = { name = "deathmatch", refinement = 1 }
+
+[characters.hutao.artifacts]
+standard = "kqms"
+sets = { shimenawasreminiscence = 4 }
+sands = "hp%"
+goblet = "pyro%"
+circlet = "cd"
+rolls = { cr = 10, cd = 8, em = 2 }
+
+[characters.yelan]
+level = 90
+constellation = 0
+talents = [1, 9, 9]
+weapon = { name = "favoniuswarbow", refinement = 5 }
+
+[characters.yelan.artifacts]
+standard = "kqms"
+sets = { emblemofseveredfate = 4 }
+sands = "hp%"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { er = 8, cr = 8, cd = 4 }
+
+[characters.fischl]
+level = 90
+constellation = 6
+talents = [1, 9, 9]
+weapon = { name = "thestringless", refinement = 5 }
+
+[characters.fischl.artifacts]
+standard = "kqms"
+sets = { goldentroupe = 4 }
+sands = "atk%"
+goblet = "electro%"
+circlet = "cr"
+rolls = { cr = 8, cd = 8, "atk%" = 4 }
+
+[characters.mona]
+level = 90
+constellation = 3
+talents = [1, 9, 9]
+weapon = { name = "thrillingtalesofdragonslayers", refinement = 5 }
+
+[characters.mona.artifacts]
+standard = "kqms"
+sets = { celestialgift = 4 }
+sands = "er"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { er = 8, cr = 8, cd = 4 }
+
+# The same team with other weapons, each with the main stats and rolls that suit it.
+[variants."Primordial Jade Winged-Spear R1"]
+characters.hutao.weapon = { name = "primordialjadewingedspear", refinement = 1 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 8, cd = 10, "hp%" = 2 } }
+
+[variants."Bloodsoaked Ruins R1 (Flins)"]
+characters.hutao.weapon = { name = "bloodsoakedruins", refinement = 1 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 8, cd = 10, "hp%" = 2 } }
+
+[variants."Dragon's Bane R5"]
+characters.hutao.weapon = { name = "dragonsbane", refinement = 5 }
+characters.hutao.artifacts = { circlet = "cr", rolls = { cr = 8, cd = 10, "hp%" = 2 } }

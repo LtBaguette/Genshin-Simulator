@@ -24,6 +24,9 @@ def read_data(name):
 CHARACTER_CURVES, WEAPON_CURVES = read_data("character_curves"), read_data("weapon_curves")
 
 ELEMENTS = ("pyro", "hydro", "electro", "cryo", "anemo", "geo", "dendro", "physical")
+# Game versions a team file can ask for. The betas are unreleased and can still change.
+VERSIONS = {"live": "live", "7.4 beta 1": "7.4 beta 1", "7.4 beta 2": "7.4 beta 1",
+            "7.4 beta 3": "7.4 beta 3"}
 SPECIAL_REACTIONS = {"stellar", "lunar-charged", "lunar-crystallize", "lunar-bloom"}
 FLAT_STATS = {"hp", "atk", "def", "em"}
 # Short names people use, and the full ones.
@@ -91,6 +94,7 @@ class Team:
     warnings: list
     content: object                  # the characters, weapons and sets it can use
     buffs: list = field(default_factory=list)       # effects written in the team file
+    version: str = "live"            # which numbers to use for characters a beta changes
 
 
 def check_keys(table, allowed, where):
@@ -344,8 +348,13 @@ def load_team(path, variant=None, custom=None):
         if variant not in every_variant:
             raise TeamFileError(f"no variant {variant!r}. Available: {', '.join(every_variant)}")
         table = merge(table, every_variant[variant])
-    check_keys(table, {"name", "fight", "characters", "rotation", "buffs", "ignore_missing"}, str(path))
-    warnings = []
+    check_keys(table, {"name", "fight", "characters", "rotation", "buffs", "ignore_missing",
+                       "version"}, str(path))
+    warnings, version = [], table.get("version", "live")
+    if version not in VERSIONS:
+        raise TeamFileError(f"unknown version {version!r}. Available: {', '.join(VERSIONS)}")
+    if version != "live":
+        warnings.append(f"uses numbers from {version}, which are unofficial and can still change")
     characters = table.get("characters", {})
     if not 1 <= len(characters) <= 4:
         raise TeamFileError("a team needs 1 to 4 characters")
@@ -357,4 +366,4 @@ def load_team(path, variant=None, custom=None):
     buffs = [{key: ALIASES.get(value, value) if key in ("by", "to") and isinstance(value, str) else value
               for key, value in buff.items()} for buff in table.get("buffs", [])]
     return Team(table.get("name", Path(path).stem), builds, read_fight(table.get("fight", {})),
-                rotation, warnings, content, buffs)
+                rotation, warnings, content, buffs, VERSIONS[version])

@@ -107,6 +107,13 @@ def thrilling_tales(sim, wearer, refinement):
     sim.on("swap", on_swap)
 
 
+@weapon("balladofthefjords", "polearm")
+def ballad_of_the_fjords(sim, wearer, refinement):
+    def bonus():
+        return {"em": 90 + 30 * refinement} if len({c.element for c in sim.characters}) >= 3 else None
+    wearer.buff("Ballad of the Fjords", FOREVER, bonus)
+
+
 # --- artifact sets -------------------------------------------------------------------------
 
 @artifact_set("adaycarvedfromrisingwinds")
@@ -155,6 +162,25 @@ def emblem_of_severed_fate(sim, wearer, pieces):
         wearer.buff("Emblem 4pc", FOREVER,
                     lambda: {"dmg%": min(0.75, 0.25 * wearer.stat("er", conversions=False))},
                     applies=lambda h: h.tag == "burst")
+
+
+@artifact_set("empyreansojourn")
+def empyrean_sojourn(sim, wearer, pieces):
+    """The Enlightened part does nothing in the live game, where nobody is Enlightened yet."""
+    if pieces >= 2:
+        wearer.buff("Empyrean Sojourn 2pc", FOREVER, {"er": 0.20})
+    if pieces < 4:
+        return
+    wearer.buff("Empyrean Sojourn 4pc", FOREVER, {"dmg%": 0.25},
+                applies=lambda hit: hit.tag in ("skill", "burst"))
+    elements = {f"{e}%": 0.30 for e in ("pyro", "hydro", "electro", "cryo", "anemo", "geo", "dendro")}
+
+    def on_damage(hit):
+        if hit.owner is wearer and hit.tag in ("skill", "burst"):
+            for each in sim.characters:
+                if each.enlightened:
+                    each.buff("Empyrean Sojourn (Enlightened)", 10 * 60, elements)
+    sim.on("damage", on_damage)
 
 
 @artifact_set("celestialgift")

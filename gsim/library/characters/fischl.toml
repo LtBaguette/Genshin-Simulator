@@ -1,8 +1,8 @@
 # Fischl
 first_attack_delay = 9
-constellations = 5
+constellations = 6
 hexerei = true
-notes = "C6 is not included. Aimed Shots are not included."
+notes = "Aimed Shots are not included."
 normal = [
     { hits = [{ at = 25, talent = 1, single = true, gauge = 1 }], cancels = { D = 15, swap = 15, E = 15, Q = 15, other = 25 } },
     { hits = [{ at = 21, talent = 2, single = true, gauge = 1 }], cancels = { D = 11, swap = 11, E = 11, Q = 11, other = 22 } },
@@ -28,6 +28,7 @@ cancels = { D = 115, swap = 24, other = 148 }
 # Oz, from her Skill or her Burst. A new Oz replaces the old one.
 [[effects]]
 name = "Oz"
+before_c = 6
 when = "E"
 snapshot = "18f"
 delay = "92f"
@@ -36,11 +37,30 @@ times = 10
 hits = [{ talent = "skill.1", tag = "skill", icd = "oz", icd_group = "fischl", single = true, particles = 0.67, particle_wait = 0.1 }]
 
 [[effects]]
+name = "Oz"
+c = 6
+when = "E"
+snapshot = "18f"
+delay = "92f"
+every = "59f"
+times = 12
+hits = [{ talent = "skill.1", tag = "skill", icd = "oz", icd_group = "fischl", single = true, particles = 0.67, particle_wait = 0.1 }]
+
+[[effects]]
 name = "Oz is out"
+before_c = 6
 when = "E"
 delay = "18f"
 status = "Oz is out"
 seconds = 10
+
+[[effects]]
+name = "Oz is out"
+c = 6
+when = "E"
+delay = "18f"
+status = "Oz is out"
+seconds = 12
 
 [[effects]]
 name = "Raven form"                       # during her burst. Oz appears when she swaps out
@@ -50,6 +70,7 @@ seconds = "114f"
 
 [[effects]]
 name = "Oz"
+before_c = 6
 when = "swap out"
 wait = "1f"
 while = "Raven form"
@@ -60,7 +81,20 @@ times = 9
 hits = [{ talent = "skill.1", tag = "skill", icd = "oz", icd_group = "fischl", single = true, particles = 0.67, particle_wait = 0.1 }]
 
 [[effects]]
+name = "Oz"
+c = 6
+when = "swap out"
+wait = "1f"
+while = "Raven form"
+snapshot = "0f"
+delay = "85f"
+every = "59f"
+times = 11
+hits = [{ talent = "skill.1", tag = "skill", icd = "oz", icd_group = "fischl", single = true, particles = 0.67, particle_wait = 0.1 }]
+
+[[effects]]
 name = "Oz is out"
+before_c = 6
 when = "swap out"
 wait = "1f"
 while = "Raven form"
@@ -69,7 +103,18 @@ status = "Oz is out"
 seconds = 10
 
 [[effects]]
+name = "Oz is out"
+c = 6
+when = "swap out"
+wait = "1f"
+while = "Raven form"
+ends = "Raven form"
+status = "Oz is out"
+seconds = 12
+
+[[effects]]
 name = "Oz"
+before_c = 6
 when = "Q"                                # or here, when she stays on the field
 wait = "113f"
 while = "Raven form"
@@ -80,12 +125,34 @@ times = 10
 hits = [{ talent = "skill.1", tag = "skill", icd = "oz", icd_group = "fischl", single = true, particles = 0.67, particle_wait = 0.1 }]
 
 [[effects]]
+name = "Oz"
+c = 6
+when = "Q"
+wait = "113f"
+while = "Raven form"
+snapshot = "0f"
+delay = "79f"
+every = "59f"
+times = 12
+hits = [{ talent = "skill.1", tag = "skill", icd = "oz", icd_group = "fischl", single = true, particles = 0.67, particle_wait = 0.1 }]
+
+[[effects]]
 name = "Oz is out"
+before_c = 6
 when = "Q"
 wait = "113f"
 while = "Raven form"
 status = "Oz is out"
 seconds = 10
+
+[[effects]]
+name = "Oz is out"
+c = 6
+when = "Q"
+wait = "113f"
+while = "Raven form"
+status = "Oz is out"
+seconds = 12
 
 [[effects]]
 name = "Gaze of the Deep (C1)"
@@ -115,6 +182,27 @@ when = "Q"
 delay = "8f"
 hits = [{ percent = 222, icd = "burst", icd_group = "fischl", gauge = 2 }]
 
+# Oz joins in whenever someone uses a Normal Attack.
+[[effects]]
+name = "Evernight Raven (C6)"
+c = 6
+when = "N"
+by = "active"
+while = "Oz is out"
+delay = "10f"
+keep_old = true
+stats_of = "Oz"
+hits = [{ percent = 30, tag = "skill", icd = "oz", icd_group = "fischl", single = true }]
+
+[[effects]]
+name = "Evernight Raven: stronger Hexerei"
+c = 6
+when = "N"
+by = "active"
+while = ["hexerei", "Oz is out"]
+seconds = 10
+status = "Evernight Raven"
+
 # Hexerei: Secret Rite. For Fischl and whoever is on the field.
 [[effects]]
 name = "Overload with Oz"
@@ -141,5 +229,19 @@ status = "Electro-Charged with Oz"
 [[effects]]
 name = "Hexerei: EM"
 while = "Electro-Charged with Oz"
+to = ["self", "active"]
+stats = { em = 90 }
+
+[[effects]]
+name = "Hexerei: ATK (C6)"
+c = 6
+while = ["Overload with Oz", "Evernight Raven"]
+to = ["self", "active"]
+stats = { "atk%" = 22.5 }
+
+[[effects]]
+name = "Hexerei: EM (C6)"
+c = 6
+while = ["Electro-Charged with Oz", "Evernight Raven"]
 to = ["self", "active"]
 stats = { em = 90 }
