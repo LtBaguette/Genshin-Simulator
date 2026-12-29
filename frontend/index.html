@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Genshin Impact team DPS</title>
+<title>Genshin DPS Simulator</title>
 <meta name="description" content="Simulated team DPS for Genshin Impact characters, starting with Hu Tao: compare teams, weapons, artifact sets and constellations in the live game and the 7.4 beta.">
-<meta property="og:title" content="Genshin Impact team DPS">
+<meta property="og:title" content="Genshin DPS Simulator">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ltbaguette.github.io/Genshin-Simulator/">
+<link rel="canonical" href="https://ltbaguette.github.io/Genshin-Simulator/">
 <meta property="og:description" content="Simulated team DPS with teams, weapons, artifact sets and builds to compare.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%239b2c3c'/%3E%3Cpath d='M4 12V7M8 12V4M12 12V9' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -17,7 +20,7 @@
 </head>
 <body>
 <header class="in">
-<div class="top"><h1>Genshin Impact team DPS</h1><button type="button" id="theme"></button></div>
+<div class="top"><h1>Genshin DPS Simulator</h1><button type="button" id="theme"></button></div>
 <p>Simulated damage for whole teams, with the weapons, builds and rotations behind every number. Beta numbers are unofficial and can change before release.</p>
 <ul class="chars" id="chars" aria-label="Characters"></ul>
 </header>
@@ -26,7 +29,17 @@
 <div class="filters" id="filters"></div>
 <main id="panels"></main>
 <section id="soon" hidden></section>
-<footer class="muted">Results from 29 December 2026. This is a fan project. It is not affiliated with or endorsed by HoYoverse.</footer>
+<form class="card" id="request">
+<h2>Request a team or report a problem</h2>
+<p class="muted">Which team, character, weapon or artifact set should be added? Or does a number look wrong?</p>
+<fieldset><legend>Type</legend>
+<label class="pick"><input type="radio" name="kind" value="request" checked><span>Request</span></label><label class="pick"><input type="radio" name="kind" value="problem"><span>Problem</span></label>
+</fieldset>
+<label for="wish">Your message</label>
+<textarea id="wish" rows="4" maxlength="1500" required placeholder="For a team: all four characters, with constellations and weapons if you know them"></textarea>
+<div class="send"><button class="main">Continue on GitHub</button><span class="muted">Opens a new tab with your message filled in, where you send it. You need a free GitHub account, and requests are public. <a href="https://github.com/LtBaguette/Genshin-Simulator/issues?q=is%3Aissue+label%3Arequest">See earlier requests</a></span></div>
+</form>
+<footer class="muted">Results from 29 December 2026. This is a fan project. It is not affiliated with or endorsed by HoYoverse. <a href="https://github.com/LtBaguette/Genshin-Simulator">Source code</a></footer>
 </div>
 <noscript><p class="in">This page needs JavaScript to show the results.</p></noscript>
 <div id="tip"></div>
