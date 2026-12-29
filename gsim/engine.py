@@ -10,7 +10,7 @@ import random
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
 
-from . import formulas
+from . import formulas, nightsoul
 from .enemy import Enemy
 from .errors import UnsupportedMechanic
 from .special import Special
@@ -490,6 +490,7 @@ class Sim:
             for name, pieces in character.build.sets.items():
                 team.content.sets[name](self, character, pieces)
         self._resonance()
+        nightsoul.connect(self)
         for character in self.characters:
             character.start()
         team_buffs(self, team.buffs)

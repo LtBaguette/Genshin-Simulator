@@ -245,6 +245,13 @@ effects = [
 effects = [{ name = "Falcon's Defiance", stats = { "atk%" = "{0}" } }]
 [wolfsgravestone]                       # the team buff needs an enemy below 30% HP
 effects = [{ name = "Wolfish Tracker", stats = { "atk%" = "{0}" } }]
+[peakpatrolsong]
+effects = [
+    { name = "Ode to Flowers", when = ["normal hit", "plunge hit"], cooldown = 0.1, stacks = 2, seconds = 6, stats = { "def%" = "{0}", "all elements%" = "{1}" } },
+    { name = "Ode to Flowers (team)", when = ["normal hit", "plunge hit"], while = "Ode to Flowers at max", cooldown = 0.1, seconds = 15, to = "team", stats = { "all elements%" = "{2}" }, of = "def", per = 1000, up_to = "{3}" },
+]
+[fluteofezpitzal]
+effects = [{ name = "Smoke-and-Mirror Mystery", when = "E", seconds = 15, stats = { "def%" = "{0}" } }]
 [freedomsworn]
 effects = [
     { name = "Revolutionary Chorale", stats = { "dmg%" = "{0}" } },
