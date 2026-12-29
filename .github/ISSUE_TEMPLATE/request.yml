@@ -1,0 +1,16 @@
+name: Team, character, weapon or set
+description: Ask for something the simulator doesn't have yet
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should be added?
+      description: For a team, name all four characters with constellations and weapons.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Guides, rotations or frame counts that would help.
