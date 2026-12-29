@@ -3,9 +3,9 @@
 Download the gcsim program for your system first, then:
     python tools/compare_gcsim.py teams/<team>.toml --gcsim path/to/gcsim
 
-In gcsim most characters can only plunge with Xianyun. If the rotation has a plunge, she joins at level 1
-and uses her Burst before the fight starts, which is enough for 8 plunges. Her own damage is left out, but
-her hits do Swirl, which takes away some of the enemy's Pyro or Hydro.
+In gcsim most characters can only plunge with Xianyun. If the rotation has a plunge and the team doesn't have
+her, she joins at level 1 and uses her Burst before the fight starts, which is enough for 8 plunges. Her own
+damage is left out, but her hits do Swirl, which takes away some of the enemy's Pyro or Hydro.
 """
 import argparse
 import json
@@ -36,7 +36,9 @@ def ready(name, kind):
     return f".{name}.{action}.ready"
 
 
-def plunges(team):
+def needs_xianyun(team):
+    if any(b.name == "xianyun" for b in team.builds):
+        return False
     return any(kind[0] == "P" for *_, groups in team.rotation.lines for actions in groups for kind, _ in actions)
 
 
@@ -53,7 +55,7 @@ def group_lines(name, actions, collision=False):
 
 
 def export(team, iterations):
-    fight, out, helped = team.fight, [], plunges(team)
+    fight, out, helped = team.fight, [], needs_xianyun(team)
     out.append(f"options iteration={iterations} duration={(fight.duration + XIANYUN_CAST * helped) / 60:g} "
                f"swap_delay={fight.swap_delay};")
     for b in team.builds:
@@ -107,7 +109,7 @@ def main():
     if team.version != "live":
         sys.exit(f"gcsim only has the live game, but this team uses {team.version}")
     longer = 1
-    if plunges(team):
+    if needs_xianyun(team):
         if len(team.builds) > 3 or team.fight.duration > XIANYUN_HELPS:
             sys.exit("Plunges can only be compared with at most 3 characters, because Xianyun joins them in "
                      f"gcsim, and for at most {XIANYUN_HELPS / 60:g} s, because her Burst ends then")
@@ -117,7 +119,7 @@ def main():
     names = [b.name for b in team.builds]
     theirs = {n: s.get("mean", 0) * longer for n, s in zip(names, stats["character_dps"])}
 
-    their_team = sum(theirs.values()) if plunges(team) else stats["dps"]["mean"]
+    their_team = sum(theirs.values()) if needs_xianyun(team) else stats["dps"]["mean"]
     if team.buffs:
         print("Note: gcsim gets no [[buffs]] from the team file, so the gap includes them.")
     print(f"{'':12}{'gsim':>10}{'gcsim':>10}{'gap':>8}")
