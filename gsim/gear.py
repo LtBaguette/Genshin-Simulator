@@ -222,3 +222,34 @@ def celestial_gift(sim, wearer, pieces):
             if sim.hexerei_active:
                 each.buff("Celestial Gift (active element)", 20 * 60, active_element_bonus)
     sim.on("action", on_action)
+
+
+REACTING = {"vaporize": ("pyro", "hydro"), "melt": ("pyro", "cryo"), "overload": ("pyro", "electro"),
+            "superconduct": ("cryo", "electro"), "stellar-conduct": ("cryo", "electro"),
+            "electro-charged": ("hydro", "electro"), "lunar-charged": ("hydro", "electro"),
+            "freeze": ("hydro", "cryo"), "burning": ("dendro", "pyro"), "bloom": ("dendro", "hydro"),
+            "lunar-bloom": ("dendro", "hydro"), "hyperbloom": ("dendro", "electro"),
+            "burgeon": ("dendro", "pyro"), "quicken": ("dendro", "electro"),
+            "aggravate": ("dendro", "electro"), "spread": ("dendro",), "lunar-crystallize": ("geo", "hydro")}
+
+
+@artifact_set("scrolloftheheroofcindercity")
+def scroll_of_the_hero_of_cinder_city(sim, wearer, pieces):
+    """The wearer's reactions raise the team's DMG of both elements, more in Nightsoul's Blessing."""
+    if pieces >= 2:
+        sim.on("nightsoul burst", lambda: wearer.gain_energy(6))
+    if pieces < 4:
+        return
+
+    def reacted(owner, elements):
+        if owner is not wearer or wearer.element not in elements:
+            return
+        for each in sim.characters:
+            for element in elements:
+                each.buff(f"Cinder City {element}", 15 * 60, {element + "%": 0.12})
+                if wearer.has_status("nightsoul"):
+                    each.buff(f"Cinder City {element} (Nightsoul)", 20 * 60, {element + "%": 0.28})
+    sim.on("reaction", lambda name, hit: reacted(hit.owner, REACTING.get(name, ())))
+    sim.on("core", lambda name, owner: reacted(owner, REACTING[name]))
+    sim.on("swirl", lambda hit, element: reacted(hit.owner, ("anemo", element)))
+    sim.on("crystallize", lambda hit, element: reacted(hit.owner, ("geo", element)))

@@ -473,6 +473,7 @@ class Enemy:
             self.spend(hit, self.consume(hit, 0.5, *(("pyro", "burning") if element == "pyro"
                                                      else (element,))))
             self.announce("crystallize", hit)
+            self.sim.emit("crystallize", hit, "cryo" if element == "frozen" else element)
             if element == "pyro":
                 self.check_burning()
 

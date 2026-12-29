@@ -1,0 +1,92 @@
+# C1 Hu Tao with Yelan C0, Pingmo C0, Xilonen C0, in the 7.4 beta, version 3. These numbers are unofficial and
+# can still change. The artifacts and talents are made up.
+# The beta changes nothing about Xilonen. She lowers Pyro and Hydro RES and raises everyone's Hydro DMG.
+# She doesn't use her own Burst: it would heal Hu Tao above half HP, which isn't simulated.
+name = "Hu Tao C1, Yelan C0, Pingmo C0, Xilonen C0 (7.4 beta 3)"
+version = "7.4 beta 3"
+
+# Hu Tao's first three Charged Attacks of each Skill need three Normal Attacks before them. Then N2C.
+rotation = [
+    "yelan E Q",
+    "pingmo E Q",
+    "xilonen E N2",
+    "hutao E N3 C D N3 C D N3 C D N2 C D N2 C D N2 C D N2 C D N2 C D N2 C",
+]
+
+[fight]
+duration = 200
+enemy_level = 100
+enemy_res = 10
+
+[characters.hutao]
+level = 90
+constellation = 1
+talents = [10, 10, 8]
+weapon = { name = "balladofthefjords", refinement = 1 }
+
+[characters.hutao.artifacts]
+standard = "kqms"
+sets = { shimenawasreminiscence = 4 }
+sands = "em"
+goblet = "pyro%"
+circlet = "cr"
+rolls = { cr = 6, cd = 10, em = 2, "hp%" = 2 }
+
+[characters.yelan]
+level = 90
+constellation = 0
+talents = [1, 9, 9]
+weapon = { name = "favoniuswarbow", refinement = 5 }
+
+[characters.yelan.artifacts]
+standard = "kqms"
+sets = { empyreansojourn = 4 }
+sands = "er"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { er = 2, cr = 8, cd = 8, "hp%" = 2 }
+
+[characters.pingmo]
+level = 90
+constellation = 0
+talents = [1, 9, 9]
+weapon = { name = "favoniuslance", refinement = 5 }
+
+[characters.pingmo.artifacts]
+standard = "kqms"
+sets = { noblesseoblige = 4 }
+sands = "atk%"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { cr = 4, er = 8, "atk%" = 4, cd = 4 }
+
+[characters.xilonen]
+level = 90
+constellation = 0
+talents = [1, 9, 1]
+weapon = { name = "favoniussword", refinement = 5 }
+
+[characters.xilonen.artifacts]
+standard = "kqms"
+sets = { scrolloftheheroofcindercity = 4 }
+sands = "er"
+goblet = "def%"
+circlet = "cr"
+rolls = { cr = 8, er = 8, "def%" = 4 }
+
+# Without Xilonen's Favonius Sword, the others need more Energy Recharge.
+[variants."Xilonen with Peak Patrol Song R1"]
+characters.xilonen.weapon = { name = "peakpatrolsong", refinement = 1 }
+characters.xilonen.artifacts = { sands = "def%", circlet = "def%", rolls = { "def%" = 4, cr = 8, er = 8 } }
+characters.yelan.artifacts = { rolls = { er = 8, cr = 8, cd = 4 } }
+characters.pingmo.artifacts = { rolls = { cr = 6, er = 10, cd = 4 } }
+
+[variants."Xilonen with Instructor"]
+characters.xilonen.artifacts = { sets = { instructor = 4 } }
+
+[variants."Hu Tao with Crimson Witch of Flames"]
+characters.hutao.artifacts = { sets = { crimsonwitchofflames = 4 } }
+
+[variants."Hu Tao with Staff of Homa R1"]
+characters.hutao.weapon = { name = "staffofhoma", refinement = 1 }
+characters.hutao.artifacts = { rolls = { cr = 8, cd = 10, em = 2 } }
