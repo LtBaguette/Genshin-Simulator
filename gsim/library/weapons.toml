@@ -17,7 +17,10 @@ effects = [{ name = "Shanty", only = "burst", stats = { "dmg%" = "{0}", cr = "{1
 [thestringless]
 effects = [{ name = "Arrowless Song", only = ["skill", "burst"], stats = { "dmg%" = "{0}" } }]
 [theblacksword]
-effects = [{ name = "Justice", only = ["normal", "charge"], stats = { "dmg%" = "{0}" } }]
+effects = [
+    { name = "Justice", only = ["normal", "charge"], stats = { "dmg%" = "{0}" } },
+    { name = "Justice (healing)", when = ["normal hit", "charge hit"], crits_only = true, cooldown = 5, heal = { percent = "{1}", of = "atk" } },
+]
 [missivewindspear]
 effects = [{ name = "The Wind Unattained", when = "reaction", seconds = 10, stats = { "atk%" = "{0}", em = "{1}" } }]
 [blacktassel]                           # only strengthens attacks against slimes
@@ -102,8 +105,8 @@ effects = [
     { name = "Bane of Water and Ice", while = "enemy hydro", stats = { "dmg%" = "{0}" } },
     { name = "Bane of Water and Ice (Cryo)", while = ["enemy cryo", "not enemy hydro"], stats = { "dmg%" = "{0}" } },
 ]
-[harbingerofdawn]                       # HP is taken to be above 90%
-effects = [{ name = "Vigorous", stats = { cr = "{0}" } }]
+[harbingerofdawn]
+effects = [{ name = "Vigorous", while = "hp above 90", stats = { cr = "{0}" } }]
 [slingshot]                             # the target is taken to be close by
 effects = [{ name = "Slingshot", only = ["normal", "charge"], stats = { "dmg%" = "{0}" } }]
 [deathmatch]                            # one enemy
@@ -129,7 +132,10 @@ effects = [{ name = "Magic Affinity", when = "E", stacks = 2, seconds = 12, only
 [prototypearchaic]
 effects = [{ name = "Crush", when = ["normal hit", "charge hit"], chance = 50, cooldown = 15, hits = [{ element = "physical", percent = "{0}", gauge = 0 }] }]
 [prototypeamber]
-effects = [{ name = "Gilding", when = "Q", delay = 2, every = 2, times = 3, energy = "{0}" }]
+effects = [
+    { name = "Gilding", when = "Q", delay = 2, every = 2, times = 3, energy = "{0}" },
+    { name = "Gilding (healing)", when = "Q", delay = 2, every = 2, times = 3, to = "team", heal = { percent = "{1}", of = "their hp" } },
+]
 [prototypecrescent]                     # every Charged Attack is taken to hit a weak point
 effects = [{ name = "Unreturning", when = "charge hit", seconds = 10, stats = { "atk%" = "{0}" } }]
 [solarpearl]

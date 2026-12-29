@@ -1,6 +1,8 @@
 # Genshin-Simulator
 Genshin Impact Simulator for DPS in various teams.
 
+**See the results: [ltbaguette.github.io/Genshin-Simulator](https://ltbaguette.github.io/Genshin-Simulator/)**. The website's code is in [frontend/](frontend/).
+
 It plays a fight frame by frame (60 per second) and reports how much damage each character and
 ability did. It needs Python 3.11 or newer and nothing else.
 
@@ -18,20 +20,19 @@ python -m gsim teams/varka-durin-prune-nicole.toml
 
 `python -m gsim --list` shows everything it supports.
 
-The website with the results is in [frontend/](frontend/). Open `frontend/index.html` to see it.
-
 ## Supported so far
 - **Characters:** Bennett, Collei, Durin (C1), Fischl, Hu Tao (C5), Kaeya, Mona (C3), Nicole (C0), Odette,
   Pingmo (C0, 7.4 beta only), Prune, Sucrose, Varka (C2), Xiangling, Xingqiu, Yelan (C0) and Zhongli (C0).
   Up to C6 unless noted.
-- **Weapons and artifact sets:** more than 80 weapons, and more than 50 sets, 23 of them with only their
+- **Weapons and artifact sets:** more than 80 weapons, and more than 50 sets, 20 of them with only their
   2-piece effect
 - **Reactions:** all of them, including Stellar and Lunar reactions. Only the Lunar ones have not been
   compared with gcsim, because no Lunar character is included yet
 - **Your own** artifacts, buffs, weapons, sets and characters, written as text.
   See [docs/adding-content.md](docs/adding-content.md)
 
-Not simulated: healing and HP changes, enemy attacks, shield strength, and more than one enemy.
+Not simulated: enemy attacks, shield strength, and more than one enemy. Everyone's HP is followed and healing
+is included, but without enemy attacks only a character's own skills, such as Hu Tao's, can lower it.
 Anything else that is missing stops with an error instead of giving a wrong number. To go on without a
 missing weapon or set effect, put `ignore_missing = true` at the top of the team file.
 

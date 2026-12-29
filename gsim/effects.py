@@ -18,13 +18,14 @@ REACTIONS = ("vaporize", "melt", "overload", "superconduct", "electro-charged", 
 FLAT = {"hp", "atk", "def", "em", "flat dmg"}
 FAMILIES = ("stellar", "stellar-conduct", "stellar-swirl", "lunar", "lunar-charged",
             "lunar-crystallize", "lunar-bloom")
-STATS = (FLAT | {"hp%", "atk%", "def%", "er", "cr", "cd", "healing%", "dmg%", "speed", "cdr",
-                 "stamina%", "base%", "elevation", "ignore def%", "physical%", "all elements%"}
+STATS = (FLAT | {"hp%", "atk%", "def%", "er", "cr", "cd", "healing%", "healing received%", "dmg%",
+                 "speed", "cdr", "stamina%", "base%", "elevation", "ignore def%", "physical%", "all elements%"}
          | {name + "%" for name in ELEMENTS + REACTIONS + FAMILIES}
          | {name + end for name in FAMILIES for end in (" base%", " elevation")}
          | {"swirled%", "absorbed%", "own element%"})
 ACTIONS = {"N", "C", "E", "Q", "D"}
 HIT_TRIGGERS = {"hit", *(tag + " hit" for tag in TALENT_TAGS), "elemental hit", "stellar hit"}
+HP_TRIGGERS = {"heals", "healed", "hp up", "hp down"}
 OTHER_TRIGGERS = {"always", "start", "attacking", "swap in", "swap out", "reaction", "absorb", "vortex"}
 CONDITIONS = {"on field", "off field", "shielded", "hexerei", "energy full", "energy empty",
               "melee", "ranged", "skill ready"}
@@ -34,11 +35,11 @@ HIT_KEYS = {"name", "at", "talent", "percent", "of", "element", "tag", "gauge", 
 EFFECT_KEYS = {
     "name", "c", "before_c",
     "when", "by", "while", "cooldown", "chance", "crits_only", "needs", "rest", "wait",          # when
-    "to", "only", "elements", "stats", "of", "per", "over", "up_to", "on_field",                 # buffs
+    "to", "to_while", "only", "elements", "stats", "of", "per", "over", "up_to", "on_field",     # buffs
     "seconds", "stacks", "separate", "at_max", "extend", "keep_old", "own_clock", "status", "ends",
     "delay", "every", "times", "pattern", "snapshot", "stats_of", "absorb",                      # repeats
     "hits", "res", "def", "energy", "energy_pattern", "particles", "particle_element",           # other
-    "infuse", "shield", "reduce_cooldown", "reset_skill"}
+    "infuse", "shield", "reduce_cooldown", "reset_skill", "heal", "drain"}
 
 
 def check(table, allowed, where):
@@ -102,9 +103,9 @@ def team_buffs(sim, effects):
         effect = {"by": "anyone", "to": "team", "name": f"buff {number}", **effect}
         holder = sim.by_name.get(effect["by"]) if isinstance(effect["by"], str) else None
         conditions = {str(text).removeprefix("not ") for text in as_list(effect.get("while"))}
-        personal = [key for key in ("of", "hits", "snapshot", "energy_pattern") if key in effect]
+        personal = [key for key in ("of", "hits", "snapshot", "energy_pattern", "heal") if key in effect]
         personal += [text for text in conditions if text in CONDITIONS - {"shielded"}
-                     or text.startswith("energy ")]
+                     or text.startswith(("energy ", "hp "))]
         if personal and holder is None:
             raise EffectError(f"team file: {effect['name']}: {personal[0]!r} depends on one character. "
                               "Say which one with by = \"<name>\"")
@@ -199,12 +200,31 @@ class Effect:
         self.stats = {k: source.amount(k, v) for k, v in table.get("stats", {}).items()}
         self.at_max = self._resolve({k: source.amount(k, v) for k, v in table.get("at_max", {}).items()}, None)
         self.cap = table.get("up_to")
+        self.fits = [self._hp_condition(text) for text in as_list(table.get("to_while"))]
+        self.heal = self._hp_amount("heal", "hp") if "heal" in table else None
+        self.drain = self._hp_amount("drain", "their hp") if "drain" in table else None
+        if (self.heal or self.drain) and not table.get("cooldown") and (
+                HP_TRIGGERS & set(as_list(table.get("when")))):
+            raise EffectError(f"{self.where}: healing or losing HP starts this effect and is also what it "
+                              "does, so it needs a cooldown")
         tag = {"E": "skill", "Q": "burst"}.get(str(table.get("when")), "other")
         self.land = make_hits(source, table["hits"], name=self.name, tag=tag) if "hits" in table else None
         self.swung, self.seen, self.checking, self.counted = 0, None, False, 0
         self._connect()
 
     # --- when ------------------------------------------------------------------------------
+
+    def _hp_condition(self, text):
+        """A test of someone's HP: "hp below 50", "hp above 50", or either after "not "."""
+        try:
+            hp, side, percent = text.removeprefix("not ").split()
+            share = float(percent) / 100
+        except ValueError:
+            hp = side = None
+        if hp != "hp" or side not in ("above", "below"):
+            raise EffectError(f"{self.where}: {text!r} should be like 'hp below 50' or 'not hp above 50'")
+        wanted = not text.startswith("not ")
+        return lambda who: (who.hp_share > share if side == "above" else who.hp_share < share) == wanted
 
     def _condition(self, text):
         sim, holder = self.sim, self.holder
@@ -226,13 +246,17 @@ class Effect:
                     "ranged": lambda: holder.weapon_type in ("bow", "catalyst")}[plain]
         elif plain.startswith("energy ") and plain.split()[1].isdigit():
             test = lambda: holder.energy >= int(plain.split()[1])              # noqa: E731
+        elif plain.startswith("hp "):
+            hp_test = self._hp_condition(plain)
+            test = lambda: hp_test(holder)                                     # noqa: E731
         elif plain.endswith(" at max") and plain.removesuffix(" at max") in self.known:
             test = lambda: holder.has_status(plain)                            # noqa: E731
         elif plain in self.known:
             test = lambda: holder.has_status(plain) or holder.has_buff(plain)  # noqa: E731
         else:
             raise EffectError(f"{self.where}: unknown condition {text!r}. Allowed: "
-                              f"{', '.join(sorted(CONDITIONS))}, 'energy <number>', 'enemy <element>', "
+                              f"{', '.join(sorted(CONDITIONS))}, 'energy <number>', 'hp below <percent>', "
+                              "'hp above <percent>', 'enemy <element>', "
                               "the name of another effect here, or any of these after 'not '")
         return test if wanted else lambda: not test()
 
@@ -275,11 +299,18 @@ class Effect:
             elif when.endswith(" swirl") and when.removesuffix(" swirl") in ELEMENTS:
                 sim.on("swirl", lambda hit, element, w=when: element + " swirl" == w
                        and self._by(hit.owner) and self._start(hit, element=element))
+            elif when in ("heals", "healed"):
+                sim.on("heal", lambda healer, healed, *_, w=when: self._by(healer if w == "heals" else healed)
+                       and self._start())
+            elif when in ("hp up", "hp down"):
+                sim.on("hp", lambda c, change, w=when: (change > 0) == (w == "hp up") and self._by(c)
+                       and self._start())
             elif when in ("absorb", "vortex"):
                 sim.on(when, lambda c, *_: self._by(c) and self._start())
             else:
                 raise EffectError(f"{self.where}: unknown trigger {when!r}. Allowed: " + ", ".join(
-                    sorted(ACTIONS | HIT_TRIGGERS | OTHER_TRIGGERS | set(REACTIONS))) + ", '<element> swirl'")
+                    sorted(ACTIONS | HIT_TRIGGERS | HP_TRIGGERS | OTHER_TRIGGERS | set(REACTIONS)))
+                    + ", '<element> swirl'")
 
     def _attacking(self):
         """Trigger as often as the cooldown allows while someone keeps using Normal Attacks."""
@@ -429,6 +460,22 @@ class Effect:
                 raise EffectError(f"{self.where}: 'to' can't be {to!r}")
         return found
 
+    def _hp_amount(self, key, default):
+        """How much HP to heal or drain, as a function of who it happens to."""
+        table, source, holder = self.table[key], self.source, self.holder
+        if not isinstance(table, dict) or not {"percent", "flat"} & set(table):
+            raise EffectError(f"{self.where}: {key} should be like {{ percent = 10, flat = 500 }}")
+        check(table, {"percent", "of", "flat"}, f"{self.where} {key}")
+        percent, flat = source.percent(table.get("percent", 0)), source.number(table.get("flat", 0))[0]
+        of = table.get("of", default)
+        if of not in ("hp", "atk", "def", "em", "their hp", "their current hp"):
+            raise EffectError(f"{self.where}: {key} can't be a share of {of!r}")
+        if percent < 0 or flat < 0:
+            raise EffectError(f"{self.where}: {key} can't be negative")
+        read = {"their hp": lambda who: who.total("hp"), "their current hp": lambda who: who.hp}.get(
+            of, lambda who: holder.total(of))
+        return lambda who: percent * read(who) + flat
+
     def _scale(self):
         """How many times over the stats count, when they grow with one of the holder's stats."""
         if "of" not in self.table:
@@ -469,6 +516,8 @@ class Effect:
     def _apply(self, stats, element, incoming):
         table, source, holder, sim = self.table, self.source, self.holder, self.sim
         receivers = self._receivers(element, incoming)
+        if table.get("when", "always") != "always":    # always: checked whenever the stats are read
+            receivers = [each for each in receivers if all(test(each) for test in self.fits)]
         if self.stats or self.at_max:
             self._give_buff(receivers, element)
         for changed, amount in table.get("res", {}).items():
@@ -485,6 +534,10 @@ class Effect:
         if "energy_pattern" in table:
             holder.gain_energy(table["energy_pattern"][swing % len(table["energy_pattern"])])
         for each in receivers:
+            if self.heal:
+                holder.heal(each, self.heal(each))
+            if self.drain:
+                each.lose_hp(self.drain(each))
             if "energy" in table:
                 each.gain_energy(source.number(table["energy"])[0])
             if "status" in table:
@@ -533,10 +586,10 @@ class Effect:
             receivers = self.sim.characters
         for each in receivers:
             given = grown(stats, 1 if always else self._scale())
-            if always and (scaled or self.conditions or follows_active):
+            if always and (scaled or self.conditions or follows_active or self.fits):
                 def given(receiver=each):
-                    if self._allowed() and (not follows_active or receiver is self.sim.active
-                                            or receiver in fixed):
+                    if self._allowed() and all(test(receiver) for test in self.fits) and (
+                            not follows_active or receiver is self.sim.active or receiver in fixed):
                         return grown(stats, self._scale())
                     return None
             options = {"applies": applies, "converted": scaled}

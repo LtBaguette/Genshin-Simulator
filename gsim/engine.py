@@ -162,6 +162,7 @@ class Character:
     first_attack_delay = 0           # frames until the first Normal Attack of a string calls sword waves
     known_statuses = ()              # statuses that TOML effects may name in "while"
     enables = ()                     # reactions this character unlocks, such as "stellar"
+    start_hp = 1.0                   # share of Max HP at the start of the fight
 
     def __init__(self, sim, build):
         if build.constellation > self.implemented_constellations:
@@ -173,6 +174,7 @@ class Character:
         self.base_atk, self.base_hp, self.base_def = build.base_atk, build.base_hp, build.base_def
         self.base_stats = build.stats
         self.energy = self.energy_cost
+        self.hp_share = self.start_hp            # of Max HP, and stays the same when Max HP changes
         self.buffs = {}
         self.statuses = {}           # name -> [end frame, is it extended by hitlag]
         self.timeline = Timeline()
@@ -306,6 +308,32 @@ class Character:
     def shorten(self, cooldown):
         """Cooldown length after Skill and Burst cooldown reduction."""
         return int(cooldown * (1 - self.stat("cdr")))
+
+    # --- HP ----------------------------------------------------------------------------
+
+    @property
+    def hp(self):
+        return self.hp_share * self.total("hp")
+
+    def heal(self, target, amount):
+        """Heal someone. Bonuses are added here. Emits "heal", also when the target has full HP."""
+        amount *= 1 + self.stat("healing%") + target.stat("healing received%")
+        gained = target._change_hp(amount)
+        self.sim.emit("heal", self, target, amount, gained)
+
+    def lose_hp(self, amount):
+        if amount >= self.hp:
+            raise UnsupportedMechanic(f"{self.name} would lose their last HP. Falling is not modelled")
+        self._change_hp(-amount)
+
+    def _change_hp(self, amount):
+        """Emits "hp" with the HP gained or lost, unless nothing changed."""
+        before, max_hp = self.hp_share, self.total("hp")
+        self.hp_share = min(1.0, before + amount / max_hp)
+        change = (self.hp_share - before) * max_hp
+        if change:
+            self.sim.emit("hp", self, change)
+        return change
 
     # --- energy ------------------------------------------------------------------------
 
