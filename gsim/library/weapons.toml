@@ -18,9 +18,19 @@ effects = [{ name = "Shanty", only = "burst", stats = { "dmg%" = "{0}", cr = "{1
 effects = [{ name = "Arrowless Song", only = ["skill", "burst"], stats = { "dmg%" = "{0}" } }]
 [theblacksword]
 effects = [{ name = "Justice", only = ["normal", "charge"], stats = { "dmg%" = "{0}" } }]
+[missivewindspear]
+effects = [{ name = "The Wind Unattained", when = "reaction", seconds = 10, stats = { "atk%" = "{0}", em = "{1}" } }]
+[blacktassel]                           # only strengthens attacks against slimes
+effects = []
 [whitetassel]
 effects = [{ name = "Sharp", only = "normal", stats = { "dmg%" = "{0}" } }]
 
+[bloodsoakedruins]
+effects = [
+    { name = "Mournful Tribute", when = "Q", seconds = 3.5, stats = { "lunar-charged%" = "{0}" } },
+    { name = "Requiem of Ruin", when = "lunar-charged", seconds = 6, stats = { cd = "{1}" } },
+    { name = "Requiem of Ruin (Energy)", when = "lunar-charged", cooldown = 14, energy = "{2}" },
+]
 [dragonsbane]
 effects = [
     { name = "Bane of Flame and Water", while = "enemy hydro", stats = { "dmg%" = "{0}" } },
@@ -36,7 +46,7 @@ effects = [
 effects = [{ name = "Infusion Stinger", when = "elemental hit", cooldown = 1, stacks = 2, seconds = 6, stats = { "dmg%" = "{0}" } }]
 
 [primordialjadewingedspear]
-effects = [{ name = "Eagle Spear of Justice", when = "hit", cooldown = 0.3, stacks = 7, seconds = 6, stats = { "atk%" = "{0}" }, at_max = { "dmg%" = "{1}" } }]
+effects = [{ name = "Eagle Spear of Justice", when = "hit", while = "on field", cooldown = 0.3, stacks = 7, seconds = 6, stats = { "atk%" = "{0}" }, at_max = { "dmg%" = "{1}" } }]
 
 [skywardblade]
 effects = [

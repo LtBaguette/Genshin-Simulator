@@ -25,10 +25,11 @@ def ready(name, kind):
 
 
 def group_lines(name, actions):
-    lines = []
+    lines, previous = [], None
     for kind, optional in actions:
-        if kind[0] == "W":
-            lines.append(f"wait({kind[1:]});")
+        previous, last = kind, previous
+        if kind[0] == "W":                             # gcsim's wait would cut a dash short
+            lines.append(f"{'delay' if last == 'D' else 'wait'}({kind[1:]});")
             continue
         line = f"{name} {ACTIONS[kind]};"
         lines.append(f"if {ready(name, kind)} {{ {line} }}" if optional else line)
@@ -40,8 +41,10 @@ def export(team, iterations):
     out.append(f"options iteration={iterations} duration={fight.duration / 60:g} "
                f"swap_delay={fight.swap_delay};")
     for b in team.builds:
+        start_hp = getattr(team.content.kits[b.name], "start_hp", 1)
         out.append(f"{b.name} char lvl={b.level}/{max(b.level, 90)} cons={b.constellation} "
-                   f"talent={','.join(map(str, b.talents))};")
+                   f"talent={','.join(map(str, b.talents))}"
+                   + (f" +params=[start_hp%={start_hp * 100:g}]" if start_hp < 1 else "") + ";")
         out.append(f'{b.name} add weapon="{b.weapon}" refine={b.refinement} lvl={b.weapon_level}/90;')
         out += [f'{b.name} add set="{s}" count={n};' for s, n in b.sets.items()]
         stats = " ".join(f"{k}={v:.6g}" for k, v in b.artifact_stats.items())
@@ -82,6 +85,8 @@ def main():
     parser.add_argument("--details", action="store_true", help="list every ability in both")
     options = parser.parse_args()
     team = load_team(options.team, options.variant)
+    if team.version != "live":
+        sys.exit(f"gcsim only has the live game, but this team uses {team.version}")
     data = run_gcsim(options.gcsim, export(team, 1000))
     ours, stats = simulate(team, options.runs, whole_rotations=False), data["statistics"]
     names = [b.name for b in team.builds]
