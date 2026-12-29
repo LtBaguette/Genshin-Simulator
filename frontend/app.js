@@ -204,7 +204,7 @@ function render() {
   for (const a of $("chars").querySelectorAll("a")) a.dataset.id === state.page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   $("bar").hidden = $("panels").hidden = !here; $("soon").hidden = here;
   $("filters").hidden = !here || !USED[state.tab].includes("v");
-  document.title = (here ? "Hu Tao" : CHARS.find(c => c[0] === state.page)[1]) + " · Genshin Impact team DPS";
+  document.title = (here ? "Hu Tao" : CHARS.find(c => c[0] === state.page)[1]) + " · Genshin DPS Simulator";
   if (!here) {
     const name = CHARS.find(c => c[0] === state.page)[1], back = el("a", "", "See Hu Tao's results"); back.href = "#hu-tao";
     $("soon").replaceChildren(el("div", "card", el("h2", "", name), el("p", "", `In development. ${name}'s teams will be added here later.`), back));
@@ -221,6 +221,14 @@ function render() {
   }
   free.checked = state.f === "1"; writeAddress();
 }
+// The page has nowhere to store requests, so it opens a GitHub issue with everything filled in.
+$("request").onsubmit = e => {
+  e.preventDefault();
+  const text = $("wish").value.trim(), problem = $("request").elements.kind.value === "problem"; if (!text) return;
+  const line = text.split("\n")[0], title = (problem ? "Problem: " : "Request: ") + (line.length > 70 ? line.slice(0, 70) + "…" : line);
+  const q = new URLSearchParams(problem ? {template: "website-problem.yml", title, what: text, view: location.href} : {template: "request.yml", title, what: text});
+  open("https://github.com/LtBaguette/Genshin-Simulator/issues/new?" + q, "_blank", "noopener");
+};
 const root = document.documentElement, themeName = () => $("theme").textContent = root.dataset.theme === "dark" ? "Light mode" : "Dark mode";
 $("theme").onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("theme", root.dataset.theme); } catch {} themeName(); };
 themeName(); addEventListener("hashchange", () => { readAddress(); render(); scrollTo(0, 0); }); addEventListener("scroll", hide, {passive: true});

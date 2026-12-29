@@ -3,12 +3,17 @@
   N C E Q     Normal Attack, Charged Attack, Elemental Skill, Elemental Burst
   Eh          hold the Elemental Skill
   D           dash, mostly to cut an animation short
+  J           jump, to cut an animation short or to plunge
+  PL PH       low or high Plunging Attack, right after J
   N3          three Normal Attacks in a row
   C!          the empowered Charged Attack only (Varka's Azure Devour), never the normal one
   W30         wait 30 frames (0.5 s), for example to catch energy particles
   Q?          use it only if it is ready right now, otherwise skip it
   while X:    repeat the rest of the line while the character has status X
   E? | N      try from left to right and do the first group whose first action is ready
+
+A normal jump is too low to plunge, except that tall characters can do PL. For the rest, someone has to give
+the status "high-jump", as Xianyun's Burst does. After such a jump, PL or PH has to follow.
 
 Without "?", the character waits until the action is ready, however long that takes. The report
 shows how long was spent waiting.
@@ -17,7 +22,7 @@ import re
 
 from .errors import RotationError
 
-TOKEN = re.compile(r"(C!|Eh|[NCEQDW])(\d*)(\??)")
+TOKEN = re.compile(r"(C!|Eh|P[LH]|[NCEQDJW])(\d*)(\??)")
 
 
 class Rotation:
@@ -80,8 +85,9 @@ class Rotation:
             kind, optional = actions[0]
             if not last and character.why_not_ready(kind):
                 continue
-            for kind, optional in actions:
+            for position, (kind, optional) in enumerate(actions, 1):
                 if optional and character.why_not_ready(kind):
                     continue
+                character.sim.next_button = actions[position][0] if position < len(actions) else None
                 yield character, kind
             return
