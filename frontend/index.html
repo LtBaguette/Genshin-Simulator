@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genshin Impact team DPS</title>
+<meta name="description" content="Simulated team DPS for Genshin Impact characters, starting with Hu Tao: compare teams, weapons, artifact sets and constellations in the live game and the 7.4 beta.">
+<meta property="og:title" content="Genshin Impact team DPS">
+<meta property="og:description" content="Simulated team DPS with teams, weapons, artifact sets and builds to compare.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%239b2c3c'/%3E%3Cpath d='M4 12V7M8 12V4M12 12V9' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>
+// Before the first paint, so the page doesn't flash in the wrong colors.
+(() => { let saved; try { saved = localStorage.getItem("theme"); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); })();
+</script>
+</head>
+<body>
+<header class="in">
+<div class="top"><h1>Genshin Impact team DPS</h1><button type="button" id="theme"></button></div>
+<p>Simulated damage for whole teams, with the weapons, builds and rotations behind every number. Beta numbers are unofficial and can change before release.</p>
+<ul class="chars" id="chars" aria-label="Characters"></ul>
+</header>
+<nav id="bar"><div class="in"><div role="tablist" aria-label="Hu Tao" id="tabs"></div></div></nav>
+<div class="in">
+<div class="filters" id="filters"></div>
+<main id="panels"></main>
+<section id="soon" hidden></section>
+<footer class="muted">Results from 29 December 2026. This is a fan project. It is not affiliated with or endorsed by HoYoverse.</footer>
+</div>
+<noscript><p class="in">This page needs JavaScript to show the results.</p></noscript>
+<div id="tip"></div>
+
+<template id="about">
+<h2>What the numbers mean</h2>
+<p>Each number is the team's average damage per second over many simulated fights of 200 seconds, against one level 100 enemy with 10% RES. Every bar on this page uses the same scale.</p>
+<p>Use them to compare teams and weapons, not to predict what you will see in the game. Your artifacts, talents, enemy and timing all change the result.</p>
+<h2>What every build assumes</h2>
+<ul>
+<li>Characters and weapons are level 90. Hu Tao's talents are 10/10/8. The others have level 9 in the talents they use.</li>
+<li>Supports use 3-star and 4-star weapons, apart from one test with Skyward Harp. Their gear stays the same while Hu Tao's weapon and set change.</li>
+<li>C1 and C2 Hexslop have slightly different supports: Fischl uses Jade Vista with C1 and The Stringless with C2, and Mona is C2 and C3.</li>
+<li>Artifacts follow the KQM standard: every character gets 2 substat rolls of each kind, plus 20 more to place where they help most. The "extra rolls" in the build tables are those 20. In the v3 and live results, Hu Tao's main stats and rolls are chosen again for every team, weapon and set.</li>
+<li>Hu Tao starts at 50% HP and is never healed except by her own Burst, so her low-HP bonuses are nearly always on. Staff of Homa counts as below 50% too.</li>
+<li>Nobody misses, dodges or gets interrupted. The teams without Zhongli have no shield, so they are harder to play than they look here.</li>
+<li>A Burst that isn't ready is waited for or skipped, whichever suits the rotation. Xingqiu's teams wait for his Burst, which makes their rotations about 21 seconds long instead of 18. In two of the three teams, Hu Tao fills some of that time with her own Burst.</li>
+</ul>
+<h2>How reliable they are</h2>
+<ul>
+<li><b>Live version:</b> team DPS is usually within about 1% of <a href="https://gcsim.app">gcsim</a>, a separate simulator. With Staff of the Scarlet Sands it is about 3% higher.</li>
+<li><b>7.4 beta:</b> the buffs come from leaks, and gcsim doesn't have them to compare with. Of the supports here, only Yelan and Zhongli are buffed, and Pingmo is new.</li>
+<li><b>Pingmo:</b> the least certain. Her cast times, energy and some rules are guesses. Different cast times moved the team's result by up to about 10%.</li>
+</ul>
+<h2>What the beta buffs are worth</h2>
+<p class="muted">Team DPS lost when one character's own 7.4 buffs are switched off. C2 Hu Tao with Zhongli and Pingmo, on Primordial Jade Winged-Spear.</p>
+<div class="card scroll"><table>
+<thead><tr><th>Switched off</th><th>v1/v2</th><th>v3</th></tr></thead>
+<tbody><tr><td>Hu Tao</td><td>−49%</td><td>−43%</td></tr><tr><td>Zhongli</td><td>−8%</td><td>−17%</td></tr><tr><td>Yelan</td><td>−2%</td><td>−3%</td></tr></tbody>
+</table></div>
+<h2>How much ER Yelan needs with Zhongli and Pingmo</h2>
+<p class="muted">Team DPS in v3 when Yelan waits for her Burst. It depends on Pingmo's energy, which isn't known yet. This test uses C1 Hu Tao on Ballad of the Fjords R1, Yelan on Favonius Warbow with Emblem, and Zhongli on Favonius Lance.</p>
+<div class="card scroll"><table>
+<thead><tr><th>Yelan's ER</th><th>Pingmo gives 3 particles</th><th>Pingmo gives 5 particles</th></tr></thead>
+<tbody><tr><td>179%</td><td>173,900</td><td>213,300</td></tr><tr><td>200%</td><td>209,400</td><td>216,700</td></tr><tr><td>220%</td><td>213,100</td><td>217,400</td></tr><tr><td>240%</td><td>215,400</td><td>217,900</td></tr></tbody>
+</table></div>
+<h2>Short forms</h2>
+<dl>
+<dt>E, Q</dt><dd>Elemental Skill and Elemental Burst. "Hold E" is the held Skill.</dd>
+<dt>N1, N2</dt><dd>One or two Normal Attacks in a row.</dd>
+<dt>N2C, N3C, N4C</dt><dd>Two, three or four Normal Attacks, then a Charged Attack. Hu Tao dashes after each one to save time.</dd>
+<dt>C1, C2</dt><dd>Constellation level.</dd>
+<dt>R1, R5</dt><dd>Weapon refinement level.</dd>
+<dt>ER, EM</dt><dd>Energy Recharge and Elemental Mastery.</dd>
+<dt>4pc</dt><dd>The four-piece bonus of an artifact set.</dd>
+<dt>v1/v2, v3</dt><dd>Versions of the 7.4 beta. v3 is the newest one here. v1/v2 has its own tab and gets no new results.</dd>
+<dt>Hexslop</dt><dd>Hu Tao and Yelan with Fischl and Mona.</dd>
+</dl>
+</template>
+
+<script src="results.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
