@@ -1,8 +1,8 @@
 (() => {
 const {rows: DATA, setups: SETUPS, weapons: WEAPONS, sets: SETS} = RESULTS;
-const NAMES = {hutao: "Hu Tao", yelan: "Yelan", fischl: "Fischl", mona: "Mona", nicole: "Nicole", pingmo: "Pingmo", zhongli: "Zhongli", lanyan: "Lan Yan", sucrose: "Sucrose", xingqiu: "Xingqiu"};
+const NAMES = {hutao: "Hu Tao", yelan: "Yelan", fischl: "Fischl", mona: "Mona", nicole: "Nicole", pingmo: "Pingmo", zhongli: "Zhongli", lanyan: "Lan Yan", xilonen: "Xilonen", furina: "Furina", jean: "Jean", sucrose: "Sucrose", xingqiu: "Xingqiu"};
 const VERSIONS = {v3: "7.4 beta v3", live: "Live", v1: "7.4 beta v1/v2"};
-const TEAMS = {zp: "Yelan, Zhongli, Pingmo", ypn: "Yelan, Pingmo, Nicole", ypl: "Yelan, Pingmo, Lan Yan", hex: "Hexslop: Yelan, Fischl, Mona", ymn: "Hexslop: Yelan, Mona, Nicole", xzp: "Xingqiu, Zhongli, Pingmo", yxz: "Yelan, Xingqiu, Zhongli", yxs: "Yelan, Xingqiu, Sucrose"};
+const TEAMS = {zp: "Yelan, Zhongli, Pingmo", ypn: "Yelan, Pingmo, Nicole", ypl: "Yelan, Pingmo, Lan Yan", ypx: "Yelan, Pingmo, Xilonen", yqx: "Yelan, Xingqiu, Xilonen", fyj: "Furina, Yelan, Jean", hex: "Hexslop: Yelan, Fischl, Mona", ymn: "Hexslop: Yelan, Mona, Nicole", xzp: "Xingqiu, Zhongli, Pingmo", yxz: "Yelan, Xingqiu, Zhongli", yxs: "Yelan, Xingqiu, Sucrose"};
 const CHARS = [["hu-tao", "Hu Tao"], ["xiao", "Xiao", 1]];
 
 const $ = id => document.getElementById(id), fmt = n => n.toLocaleString("en-US");
@@ -14,7 +14,7 @@ const button = (text, click) => { const b = el("button", "", text); b.type = "bu
 
 for (const d of DATA) {
   const s = SETUPS[d.s]; d.up = s; d.v = s.v; d.c = s.c; d.t = s.t; d.star = WEAPONS[d.w][1];
-  d.weapon = WEAPONS[d.w][0]; d.set = SETS[d.a]; d.short = ["Shimenawa", "Crimson Witch", "Gilded Dreams"][d.a]; d.chars = Object.fromEntries(s.order.map((c, i) => [c, d.d[i]]));
+  d.weapon = WEAPONS[d.w][0]; d.set = SETS[d.a]; d.short = ["Shimenawa", "Crimson Witch", "Gilded Dreams", "Marechaussee"][d.a]; d.chars = Object.fromEntries(s.order.map((c, i) => [c, d.d[i]]));
   d.id = `${d.s}.${d.w}.${d.a}`; d.name = d.weapon + (d.note ? ` (${d.note})` : "");
 }
 const MAIN = DATA.filter(d => !d.note), MAX = Math.max(...DATA.map(d => d.dps));
@@ -65,7 +65,8 @@ const key = rows => el("ul", "key", ...Object.keys(NAMES).filter(c => rows.some(
 const steps = list => el("ol", "rot", ...list.map(([c, what]) => el("li", "", dot(c), el("b", "", NAMES[c]), " " + what)));
 const tie = (text, by) => text.split(by).map(x => x.replace(/ /g, "\u00a0")).join(by);      // keeps "2 HP%" on one line
 const headings = names => el("thead", "", el("tr", "", ...names.map(h => el("th", "", h))));
-const reset = () => el("div", "card", el("p", "", state.v === "live" ? "Nothing matches these filters. Pingmo isn't in the live game, so her teams only have beta results." : "Nothing matches these filters."),
+const reset = () => el("div", "card", el("p", "", state.v === "live" ? "Nothing matches these filters. Pingmo isn't in the live game, so her teams only have beta results." : "Nothing matches these filters.",
+    SETS[state.s] === "Marechaussee Hunter" ? " Marechaussee Hunter has only been simulated in the teams with Furina." : ""),
   button("Clear the filters", () => set({v: "v3", c: "both", w: "any", s: "any", f: "0"})));
 const where = d => `C${d.c}, ${VERSIONS[d.v]}`;
 
@@ -76,12 +77,12 @@ function builds(list, others) {
   return el("details", "", el("summary", "", "Builds"), el("div", "scroll", el("table", "build", headings(["Character", "Weapon", "Artifact set", "Sands / Goblet / Circlet", "Extra substat rolls", "ER"]), body)));
 }
 function matrix(id) {
-  const rows = MAIN.filter(d => d.s === id && (state.f === "0" || d.star < 5)), top = highest(rows), body = el("tbody");
+  const rows = MAIN.filter(d => d.s === id && (state.f === "0" || d.star < 5)), top = highest(rows), body = el("tbody"), sets = [...SETS.keys()].filter(a => rows.some(d => d.a === a));
   for (const w of new Set(rows.map(d => d.w).sort((a, b) => a - b))) {
     const mine = rows.filter(d => d.w === w), best = highest(mine);
-    body.append(el("tr", "", el("td", "", WEAPONS[w][0]), ...SETS.map((_, a) => { const d = mine.find(d => d.a === a); return el("td", d === best ? "top-set" : "", d ? fmt(d.dps) : "–"); })));
+    body.append(el("tr", "", el("td", "", WEAPONS[w][0]), ...sets.map(a => { const d = mine.find(d => d.a === a); return el("td", d === best ? "top-set" : "", d ? fmt(d.dps) : "–"); })));
   }
-  return el("details", "", el("summary", "", "Every weapon with every artifact set"), el("div", "scroll", el("table", "", headings(["Weapon", ...SETS]), body)), el("p", "muted note", `The best set for each weapon is bold. The best result is ${fmt(top.dps)}.`));
+  return el("details", "", el("summary", "", "Every weapon with every artifact set"), el("div", "scroll", el("table", "", headings(["Weapon", ...sets.map(a => SETS[a])]), body)), el("p", "muted note", `The best set for each weapon is bold. The best result is ${fmt(top.dps)}.`));
 }
 
 // --- choosing one result ---
@@ -226,7 +227,7 @@ const views = {
       const card = el("section", "card", el("h3", "", `C${s.c} Hu Tao, ${VERSIONS[s.v]}`), steps(s.steps), ...list.map(d => row(d, list[0], d.weapon, d.short)));
       const other = DATA.filter(d => d.s === id && d.note);
       if (other.length) card.append(el("div", "sub", el("div", "muted", "Other support gear, with Hu Tao on " + other[0].weapon), ...other.map(d => row(d, null, d.note, d.short))));
-      if (s.only) card.append(el("p", "muted note", s.only));
+      if (s.info) card.append(el("p", "muted note", s.info));
       card.append(matrix(id), builds(list, s.others)); p.append(card);
     }
   },
