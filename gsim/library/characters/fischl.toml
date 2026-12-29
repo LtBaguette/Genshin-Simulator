@@ -2,7 +2,7 @@
 first_attack_delay = 9
 constellations = 6
 hexerei = true
-notes = "Aimed Shots are not included."
+notes = "Aimed Shots are not included. Neither is the healing of her C4, which only helps herself."
 normal = [
     { hits = [{ at = 25, talent = 1, single = true, gauge = 1 }], cancels = { D = 15, swap = 15, E = 15, Q = 15, other = 25 } },
     { hits = [{ at = 21, talent = 2, single = true, gauge = 1 }], cancels = { D = 11, swap = 11, E = 11, Q = 11, other = 22 } },

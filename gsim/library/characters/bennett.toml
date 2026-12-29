@@ -2,7 +2,7 @@
 first_attack_delay = 7
 constellations = 6
 particle_delay = 80
-notes = "Healing is not simulated. C2 needs HP below 70%, so it never applies. Holding E is not included."
+notes = "Holding E is not included."
 normal = [
     { hits = [{ at = 13, talent = 1, hitlag = 0.03, heavy = true }], cancels = { N = 20, D = 13, swap = 13, E = 13, Q = 13, other = 33 } },
     { hits = [{ at = 9, talent = 2, hitlag = 0.03, heavy = true }], cancels = { N = 17, D = 9, swap = 9, E = 9, Q = 9, other = 27 } },
@@ -17,7 +17,7 @@ cancels = { E = 41, Q = 41, D = 21, swap = 44, other = 55 }
 
 [skill]
 cooldown = 4                                       # 5 s, less 20% from his first passive
-cooldown_while = { "Inspiration Field" = 2 }       # and half that inside his own field
+cooldown_while = { "Inside the field" = 2 }        # and half that inside his own field
 cooldown_from = 14
 hits = [{ name = "Passion Overload", at = 16, talent = 1, gauge = 2, hitlag = 0.09, heavy = true, particles = 2.25 }]
 cancels = { D = 22, swap = 41, other = 42 }
@@ -29,9 +29,44 @@ drain = 36
 hits = [{ name = "Fantastic Voyage", at = 37, talent = 1, gauge = 2 }]
 cancels = { swap = 51, other = 53 }
 
-# The field gives its buff to whoever is on the field, once a second.
+# Once a second, the field heals whoever is on the field at 70% HP or less, and gives its buff to those
+# above 70%. With C1 everyone gets the buff. The healing starts a second after the buff.
+[[effects]]
+name = "Inside the field"
+when = "Q"
+to = "active"
+delay = "34f"
+every = 1
+times = 13
+seconds = "126f"
+status = "Inside the field"
+
+[[effects]]
+name = "Inspiration Field (healing)"
+when = "Q"
+to = "active"
+to_while = "not hp above 70"
+delay = "94f"
+every = 1
+times = 12
+heal = { percent = "burst.2", of = "hp", flat = "burst.3" }
+
 [[effects]]
 name = "Inspiration Field"
+before_c = 1
+when = "Q"
+to = "active"
+to_while = "hp above 70"
+delay = "34f"
+every = 1
+times = 13
+seconds = "126f"
+stats = { atk = "burst.4" }
+of = "base atk"
+
+[[effects]]
+name = "Inspiration Field"
+c = 1
 when = "Q"
 to = "active"
 delay = "34f"
@@ -52,6 +87,12 @@ times = 13
 seconds = "126f"
 stats = { atk = 0.2 }
 of = "base atk"
+
+[[effects]]
+name = "Impasse Conqueror (C2)"
+c = 2
+while = "hp below 70"
+stats = { er = 30 }
 
 [[effects]]
 name = "Fire Ventures With Me (C6)"

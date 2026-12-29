@@ -16,6 +16,7 @@ from gsim.report import simulate                    # noqa: E402
 
 ACTIONS = {"N": "attack", "C": "charge", "C!": "charge", "E": "skill", "Eh": "skill[hold=1]", "Q": "burst",
            "D": "dash"}
+NAMES = {"healing%": "heal"}             # stats that gcsim calls something else
 STATUSES = {("varka", "sturm"): "sturm-und-drang"}
 
 
@@ -47,7 +48,7 @@ def export(team, iterations):
                    + (f" +params=[start_hp%={start_hp * 100:g}]" if start_hp < 1 else "") + ";")
         out.append(f'{b.name} add weapon="{b.weapon}" refine={b.refinement} lvl={b.weapon_level}/90;')
         out += [f'{b.name} add set="{s}" count={n};' for s, n in b.sets.items()]
-        stats = " ".join(f"{k}={v:.6g}" for k, v in b.artifact_stats.items())
+        stats = " ".join(f"{NAMES.get(k, k)}={v:.6g}" for k, v in b.artifact_stats.items())
         if stats:
             out.append(f"{b.name} add stats {stats};")
     resistances = " ".join(f"{e}={r:g}" for e, r in fight.enemy_res.items())
