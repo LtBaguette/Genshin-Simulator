@@ -19,7 +19,7 @@ from .timeline import Timeline
 FOREVER = math.inf
 
 TALENT_TAGS = {"normal", "charge", "plunge", "skill", "burst"}
-LIYUE = {"hutao", "pingmo", "xiangling", "xingqiu", "yelan", "zhongli"}      # of those we have
+LIYUE = {"hutao", "lanyan", "pingmo", "xiangling", "xingqiu", "yelan", "zhongli"}      # of those we have
 PLUNGES = {"PL": "a low Plunging Attack", "PH": "a high Plunging Attack"}
 STELLAR_TAGS = {"stellar-conduct", "stellar-swirl"}
 
@@ -403,6 +403,10 @@ class Character:
                 return "height"
         return None
 
+    def acts_as(self, kind):
+        """The button this one counts as right now, for characters whose Skill changes their attacks."""
+        return kind
+
     def empowered_charge_ready(self):
         return False
 
@@ -567,9 +571,13 @@ class Sim:
     def shielded(self):
         return self.shield_until > self.now
 
-    def shield(self, duration):
-        """The active character is protected by a shield. How much it absorbs is not modelled."""
+    def shield(self, duration, owner=None):
+        """The active character is protected by a shield. How much it absorbs is not modelled.
+
+        Emits "shield" with whoever created it, or None if that isn't known.
+        """
         self.shield_until = max(self.shield_until, self.now + duration)
+        self.emit("shield", owner)
 
     def _resonance(self):
         elements = [c.element for c in self.characters]
@@ -868,6 +876,7 @@ class Sim:
             self.action, self.state = Action("W", {"*": frames}, frames, frames), "idle"
             return True
         full, hold, kind = kind, kind == "Eh", kind[0]         # "C!" is pressed like any Charged Attack
+        kind = character.acts_as(kind)
         if kind == "C":
             self.stamina -= character.stamina_cost()
             self.last_stamina_use = self.now      # even a free one pauses regeneration, as in gcsim
@@ -875,7 +884,7 @@ class Sim:
         method = {"N": character.attack, "C": character.charge, "D": character.dash,
                   "E": character.hold_skill if hold else character.skill,
                   "Q": character.burst, "J": character.jump, "P": lambda: character.plunge(full)}[kind]
-        self.actions.append((self.now, character.name, "Eh" if hold else full if kind == "P" else kind))
+        self.actions.append((self.now, character.name, full.rstrip("!")))
         self.action = method()
         self.state = kind
         if kind != "N":

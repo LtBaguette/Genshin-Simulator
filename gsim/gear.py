@@ -107,6 +107,32 @@ def thrilling_tales(sim, wearer, refinement):
     sim.on("swap", on_swap)
 
 
+@weapon("angelosheptades", "catalyst")
+def angelos_heptades(sim, wearer, refinement):
+    """After the wearer creates a shield, whoever is on the field deals more DMG, from the wearer's ATK.
+    With Hexerei: Secret Rite, Hexerei characters off the field get half of it."""
+    light = "Pathfinder's Light"
+
+    def bonus(character):
+        if not wearer.has_status(light):
+            return None
+        share = 1.0 if character is sim.active else 0.5 if character.hexerei and sim.hexerei_active else 0.0
+        atk = wearer.total("atk", conversions=False)
+        return {"dmg%": share * min(0.18 + 0.08 * refinement, (0.07 + 0.03 * refinement) * atk / 1000)}
+
+    def on_shield(owner):
+        if owner is not wearer:
+            return
+        wearer.set_status(light, 20 * 60)
+        if wearer.once_every("Guide's Contentment wait", 14 * 60):
+            wearer.gain_energy(13 + refinement)
+
+    wearer.buff("Angelos' Heptades", FOREVER, {"atk%": 0.09 + 0.03 * refinement})
+    for each in sim.characters:
+        each.buff(light, FOREVER, lambda c=each: bonus(c), applies=lambda hit: True, converted=True)
+    sim.on("shield", on_shield)
+
+
 @weapon("balladofthefjords", "polearm")
 def ballad_of_the_fjords(sim, wearer, refinement):
     def bonus():

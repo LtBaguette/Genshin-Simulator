@@ -89,7 +89,7 @@ class Zhongli(Character):
             self._skill_hit("Dominus Lapidis (hold)", 4, 1)
             if self.sim.now >= self.stele_until:       # it doesn't replace a Stele
                 self._set_stele()
-            self.sim.shield(20 * 60)
+            self.sim.shield(20 * 60, self)
             for element in ELEMENTS:
                 self.sim.enemy.lower_res(f"Jade Shield {element}", element, 0.20, 20 * 60)
         self.sim.after(48, shield)

@@ -14,12 +14,13 @@ WEAPONS = {"hutao": "deathmatch", "yelan": "favoniuswarbow", "fischl": "thestrin
            "pingmo": "favoniuslance"}
 
 
-def play(rotation, seconds=20, cons=None, version="live", sets=None):
+def play(rotation, seconds=20, cons=None, version="live", sets=None, refinements=None):
     names = dict.fromkeys(line.split()[0] for line in rotation)
     text = f"version = '{version}'\nrotation = {rotation}\n[fight]\nduration = {seconds}\nclear_particles_every = []\n"
     for name in names:
         text += (f"[characters.{name}]\nconstellation = {(cons or {}).get(name, 0)}\n"
-                 f'weapon = {{ name = "{WEAPONS[name]}" }}\n[characters.{name}.artifacts]\n')
+                 f'weapon = {{ name = "{WEAPONS[name]}", refinement = {(refinements or {}).get(name, 1)} }}\n'
+                 f"[characters.{name}.artifacts]\n")
         if name in (sets or {}):
             text += "".join(f'{piece} = {{ set = "{sets[name]}", main = "{main}", level = 0 }}\n'
                             for piece, main in (("flower", "hp"), ("plume", "atk"), ("sands", "hp%"),
