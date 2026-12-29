@@ -16,5 +16,7 @@ Open `index.html` in a browser. There is nothing to install or build, and any st
 The request box opens a GitHub issue with the message filled in, because the website has no server to store it.
 Each request gets the `request` label.
 
+Visits are counted with [GoatCounter](https://www.goatcounter.com), without cookies. Opening the page from your own computer isn't counted.
+
 Every change to `main` is published to GitHub Pages once the checks pass (`.github/workflows/website.yml`).
 Run the checks with `python frontend/tests/test.py`. They need Chrome, Chromium or Firefox.
