@@ -234,6 +234,16 @@ class Effects(HP):
         bennett.hp_share = 0.69
         self.assertAlmostEqual(bennett.stat("cr"), base + 0.36)
 
+    def test_marechaussee_hunter_gains_nothing_off_the_field(self):
+        sim, bennett, kaeya = self.ready("bennett", "kaeya")
+        sim.team.content.sets["marechausseehunter"](sim, kaeya, 4)
+        before = kaeya.stat("cr")
+        kaeya.lose_hp(100)
+        self.assertAlmostEqual(kaeya.stat("cr"), before)
+        sim.active = kaeya
+        kaeya.lose_hp(100)
+        self.assertAlmostEqual(kaeya.stat("cr"), before + 0.12)
+
     def test_mistakes_are_explained(self):
         by = 'by = "bennett"\nwhen = "E"\n'
         self.refuses_buff("depends on one character", 'when = "E"\nheal = { flat = 5 }')
