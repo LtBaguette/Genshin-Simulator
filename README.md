@@ -183,6 +183,9 @@ python -m unittest
 Frame timings and some mechanics details follow gcsim's measurements, so a mistake there would be
 repeated here.
 
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md). Planned work is in the [issues](../../issues).
+
 ## Updating
 The official numbers for every character, weapon and artifact set are in `gsim/data/`. Run
 `python tools/fetch_data.py` to update them after a new game version.
