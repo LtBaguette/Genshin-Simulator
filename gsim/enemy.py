@@ -22,6 +22,8 @@ ICD_GROUPS = {
     "durin dark dragon": (120, [1, 0], [1]),
     "durin dark skill": (18, [1, 0, 0], [1]),
     "fischl": (300, [1, 0, 0, 0] * 6, [1]),
+    "yelan dice": (120, [1, 0, 0] * 8, [1]),
+    "yelan breakthrough": (18, [1, 0], [1, 0]),
     "odette duet": (180, [1, 0], [1]),
 }
 
@@ -342,7 +344,7 @@ class Enemy:
 
     def _charged_tick(self, run):
         """Electro-Charged hits every second for as long as both elements are there."""
-        if run == self.charged_run and self.both("electro", "hydro"):
+        if self.charged and run == self.charged_run and self.both("electro", "hydro"):
             self._charged_hit(0)
             self.sim.after(60, lambda: self._charged_tick(run))
 

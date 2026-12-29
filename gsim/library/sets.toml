@@ -166,8 +166,6 @@
 2 = [{ name = "Aubade of Morningstar and Moon 2pc", stats = { em = 80 } }]
 [echoesofanoffering]
 2 = [{ name = "Echoes of an Offering 2pc", stats = { "atk%" = 18 } }]
-[empyreansojourn]
-2 = [{ name = "Empyrean Sojourn 2pc", stats = { er = 20 } }]
 [epochaladvent]
 2 = [{ name = "Epochal Advent 2pc", stats = { "atk%" = 18 } }]
 [fragmentofharmonicwhimsy]

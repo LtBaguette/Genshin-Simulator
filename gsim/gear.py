@@ -157,6 +157,25 @@ def emblem_of_severed_fate(sim, wearer, pieces):
                     applies=lambda h: h.tag == "burst")
 
 
+@artifact_set("empyreansojourn")
+def empyrean_sojourn(sim, wearer, pieces):
+    """The Enlightened part does nothing in the live game, where nobody is Enlightened yet."""
+    if pieces >= 2:
+        wearer.buff("Empyrean Sojourn 2pc", FOREVER, {"er": 0.20})
+    if pieces < 4:
+        return
+    wearer.buff("Empyrean Sojourn 4pc", FOREVER, {"dmg%": 0.25},
+                applies=lambda hit: hit.tag in ("skill", "burst"))
+    elements = {f"{e}%": 0.30 for e in ("pyro", "hydro", "electro", "cryo", "anemo", "geo", "dendro")}
+
+    def on_damage(hit):
+        if hit.owner is wearer and hit.tag in ("skill", "burst"):
+            for each in sim.characters:
+                if each.enlightened:
+                    each.buff("Empyrean Sojourn (Enlightened)", 10 * 60, elements)
+    sim.on("damage", on_damage)
+
+
 @artifact_set("celestialgift")
 def celestial_gift(sim, wearer, pieces):
     """Using a Skill gives everyone Elemental DMG Bonus for the wearer's element. With Hexerei:
