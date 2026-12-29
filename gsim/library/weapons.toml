@@ -290,6 +290,13 @@ effects = [
 ]
 [lostprayertothesacredwinds]
 effects = [{ name = "Boundless Blessing", when = ["start", "swap in"], on_field = true, delay = 4, every = 4, times = 4, stacks = 4, stats = { "all elements%" = "{0}" } }]
+[cranesechoingcall]
+effects = [
+    { name = "Cloudfall Axiom", when = "plunge hit", to = "team", seconds = 20, only = "plunge", stats = { "dmg%" = "{0}" } },
+    { name = "Cloudfall Axiom (Energy)", when = "plunge hit", by = "anyone", cooldown = 0.7, energy = "{1}" },
+]
+[oathsworneye]
+effects = [{ name = "People of the Faltering Light", when = "E", seconds = 10, stats = { er = "{0}" } }]
 [memoryofdust]
 effects = [
     { name = "Golden Majesty", when = "hit", cooldown = 0.3, stacks = 5, seconds = 8, stats = { "atk%" = "{1}" } },

@@ -22,8 +22,8 @@ python -m gsim teams/varka-durin-prune-nicole.toml
 
 ## Supported so far
 - **Characters:** Bennett, Collei, Durin (C1), Fischl, Hu Tao (C5), Kaeya, Mona (C3), Nicole (C0), Odette,
-  Pingmo (C0, 7.4 beta only), Prune, Sucrose, Varka (C2), Xiangling, Xingqiu, Yelan (C0) and Zhongli (C0).
-  Up to C6 unless noted.
+  Pingmo (C0, 7.4 beta only), Prune, Sucrose, Varka (C2), Xiangling, Xianyun, Xingqiu, Yelan (C0) and
+  Zhongli (C0). Up to C6 unless noted.
 - **Weapons and artifact sets:** more than 80 weapons, and more than 50 sets, 23 of them with only their
   2-piece effect
 - **Reactions:** all of them, including Stellar and Lunar reactions. Only the Lunar ones have not been
@@ -97,8 +97,8 @@ A scanner's export in the GOOD format can bring in your whole account: save it a
 and write `artifacts = "equipped"` for what each character wears in the game.
 
 **Unreleased versions:** `version = "7.4 beta 1"` (or `2`, or `3`) at the top of a team file uses the
-buffs Hu Tao, Yelan and Zhongli get in that beta, and is needed for Pingmo. They are unofficial and can
-still change. Without it, the live game is used.
+buffs Hu Tao, Xianyun, Yelan and Zhongli get in that beta, and is needed for Pingmo. They are unofficial
+and can still change. Without it, the live game is used.
 
 **Variants** list only what changes:
 
@@ -128,8 +128,8 @@ DPS is measured over complete rotations, so the fight length doesn't favour one 
 Without `?`, a character waits until the button is ready. The report shows how long was lost that way.
 
 **Plunging Attacks** need height. A normal jump is too low, except that tall characters can do `PL`. For
-everything else, someone has to give the status `high-jump`, as Xianyun's Burst does in the game. She is not
-included yet, but a team file can give it: this lasts 16 s after Yelan's Burst.
+everything else, someone has to give the status `high-jump`. Xianyun's Burst does, for 8 plunges. A team file
+can give it too: this lasts 16 s after Yelan's Burst.
 
 ```toml
 [[buffs]]
@@ -142,7 +142,8 @@ to = "team"
 ```
 
 Then `"hutao while high-jump: N1 C J PH"` plunges as long as it lasts. After such a jump, `PL` or `PH` has to
-follow. Only Hu Tao has plunges so far. With other characters they stop with an error.
+follow. Only Hu Tao has plunges so far, and Xianyun after her Skill: `"xianyun E PH"`, or `E E PH` for two
+leaps. With other characters they stop with an error.
 
 Optional `[fight]` settings: `duration`, `enemy_level`, `enemy_res`, `swap_delay` and `human_delay`
 (frames, for imperfect play), `clear_particles_every` (seconds, or `false` for none), and `plunge_collision`
@@ -188,9 +189,12 @@ Compared with [gcsim](https://gcsim.app) v2.52.1, total DPS of each team:
 | Xiangling, Bennett, Xingqiu, Sucrose | less than 1% |
 | Hu Tao, Yelan, Fischl, Mona, and all its variants | about 1% or less |
 | Hu Tao, Yelan, Xingqiu with Zhongli or with Sucrose | less than 1% |
+| Hu Tao, Xianyun, Yelan, Xingqiu | +9%, or −1% without Xianyun's healing in gcsim |
 | Hu Tao plunging, alone for 15 s | about 1% or less |
 | Varka, Prune, Odette, Kaeya (Stellar Swirl) | +5% |
 | Odette, Fischl, Kaeya, Sucrose (Stellar-Conduct) | −5% |
+
+Xianyun's healing isn't simulated. In gcsim it lifts Hu Tao above half HP, where she loses her Pyro DMG Bonus.
 
 The Stellar teams differ on purpose, where the official texts seem to disagree with gcsim:
 - Prune's 30% ATK for Hexerei characters who trigger Swirl also counts for Stellar Swirl here.
