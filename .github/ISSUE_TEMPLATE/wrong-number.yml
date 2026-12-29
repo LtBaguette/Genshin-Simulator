@@ -1,0 +1,25 @@
+name: Wrong number or crash
+description: A result looks wrong, or the simulator stops with an error it shouldn't give
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: If a number is wrong, say how you know, such as a test in the game or a gcsim result.
+    validations:
+      required: true
+  - type: textarea
+    id: team
+    attributes:
+      label: Team file
+      description: Paste the whole file, or name the one in teams/.
+      render: toml
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The report or the error message.
+      render: text
