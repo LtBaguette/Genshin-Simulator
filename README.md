@@ -21,9 +21,9 @@ python -m gsim teams/varka-durin-prune-nicole.toml
 `python -m gsim --list` shows everything it supports.
 
 ## Supported so far
-- **Characters:** Bennett, Collei, Durin (C1), Fischl, Hu Tao (C5), Kaeya, Mona (C3), Nicole (C0), Odette,
-  Pingmo (C0, 7.4 beta only), Prune, Sucrose, Varka (C2), Xiangling, Xingqiu, Yelan (C0) and Zhongli (C0).
-  Up to C6 unless noted.
+- **Characters:** Bennett, Collei, Durin (C1), Fischl, Furina (C5), Hu Tao (C5), Jean (C1), Kaeya, Mona (C3),
+  Nicole (C0), Odette, Pingmo (C0, 7.4 beta only), Prune, Sucrose, Varka (C2), Xiangling, Xingqiu, Yelan (C0)
+  and Zhongli (C0). Up to C6 unless noted.
 - **Weapons and artifact sets:** more than 80 weapons, and more than 50 sets, 20 of them with only their
   2-piece effect
 - **Reactions:** all of them, including Stellar and Lunar reactions. Only the Lunar ones have not been
@@ -169,6 +169,7 @@ Compared with [gcsim](https://gcsim.app) v2.52.1, total DPS of each team:
 | Xiangling, Bennett, Xingqiu, Sucrose | less than 1% |
 | Hu Tao, Yelan, Fischl, Mona, and all its variants | about 1% or less |
 | Hu Tao, Yelan, Xingqiu with Zhongli or with Sucrose | less than 1% |
+| Hu Tao, Furina, Yelan, Jean | less than 1% |
 | Varka, Prune, Odette, Kaeya (Stellar Swirl) | +5% |
 | Odette, Fischl, Kaeya, Sucrose (Stellar-Conduct) | −5% |
 

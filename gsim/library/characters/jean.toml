@@ -36,3 +36,26 @@ name = "Let the Wind Lead"
 when = "Q"
 delay = "42f"
 energy = 16
+
+[[effects]]
+name = "Dandelion Breeze (healing)"
+when = "Q"
+delay = "40f"
+to = "team"
+heal = { percent = "burst.3", of = "atk", flat = "burst.4" }
+
+[[effects]]
+name = "Dandelion Field (healing)"
+when = "Q"
+delay = "100f"
+every = 1
+times = 10
+to = "active"
+heal = { percent = "burst.5", of = "atk", flat = "burst.6" }
+
+[[effects]]
+name = "Wind Companion"
+when = "normal hit"
+chance = 50
+to = "team"
+heal = { percent = 15, of = "atk" }
