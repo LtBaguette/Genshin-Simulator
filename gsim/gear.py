@@ -114,6 +114,17 @@ def ballad_of_the_fjords(sim, wearer, refinement):
     wearer.buff("Ballad of the Fjords", FOREVER, bonus)
 
 
+@weapon("staffofhoma", "polearm")
+def staff_of_homa(sim, wearer, refinement):
+    """Only characters whose own HP is followed, like Hu Tao, can be below 50%."""
+    def attack():
+        low = getattr(wearer, "hp_share", 1.0) < 0.5
+        share = 0.006 + 0.002 * refinement + (0.008 + 0.002 * refinement if low else 0.0)
+        return {"atk": share * wearer.total("hp", conversions=False)}
+    wearer.buff("Reckless Cinnabar", FOREVER, {"hp%": 0.15 + 0.05 * refinement})
+    wearer.buff("Reckless Cinnabar ATK", FOREVER, attack, converted=True)
+
+
 # --- artifact sets -------------------------------------------------------------------------
 
 @artifact_set("adaycarvedfromrisingwinds")

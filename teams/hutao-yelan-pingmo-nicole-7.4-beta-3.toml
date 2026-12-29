@@ -1,0 +1,104 @@
+# Hu Tao with Yelan C0, Pingmo C0, Nicole C0, in the 7.4 beta, version 3. These numbers are unofficial and
+# can still change. The artifacts and talents are made up.
+name = "Hu Tao C2, Yelan C0, Pingmo C0, Nicole C0 (7.4 beta 3)"
+version = "7.4 beta 3"
+rotation = [
+    "yelan E Q",
+    "pingmo E Q",
+    "nicole E",
+    "hutao E N3 C D N3 C D N3 C D N2 C D N2 C D N2 C D N2 C D N2 C",
+]
+
+[fight]
+duration = 200
+enemy_level = 100
+enemy_res = 10
+
+[characters.hutao]
+level = 90
+constellation = 2
+talents = [10, 10, 8]
+weapon = { name = "deathmatch", refinement = 1 }
+
+[characters.hutao.artifacts]
+standard = "kqms"
+sets = { shimenawasreminiscence = 4 }
+sands = "em"
+goblet = "pyro%"
+circlet = "cd"
+rolls = { cr = 10, cd = 8, em = 2 }
+
+[characters.yelan]
+level = 90
+constellation = 0
+talents = [1, 9, 9]
+weapon = { name = "favoniuswarbow", refinement = 5 }
+
+[characters.yelan.artifacts]
+standard = "kqms"
+sets = { empyreansojourn = 4 }
+sands = "er"
+goblet = "hydro%"
+circlet = "cd"
+rolls = { cr = 8, cd = 8, "hp%" = 4 }
+
+[characters.pingmo]
+level = 90
+constellation = 0
+talents = [1, 9, 9]
+weapon = { name = "favoniuslance", refinement = 5 }
+
+[characters.pingmo.artifacts]
+standard = "kqms"
+sets = { noblesseoblige = 4 }
+sands = "atk%"
+goblet = "hydro%"
+circlet = "cr"
+rolls = { cr = 4, er = 10, "atk%" = 2, cd = 4 }
+
+[characters.nicole]
+level = 90
+constellation = 0
+talents = [1, 9, 9]
+weapon = { name = "thrillingtalesofdragonslayers", refinement = 5 }
+
+[characters.nicole.artifacts]
+standard = "kqms"
+sets = { celestialgift = 4 }
+sands = "atk%"
+goblet = "atk%"
+circlet = "atk%"
+rolls = { cr = 10, cd = 6, "atk%" = 4 }
+
+# Other weapons for Hu Tao, each with the artifacts that suit it best.
+[variants."Ballad of the Fjords R5"]
+characters.hutao.weapon = { name = "balladofthefjords", refinement = 5 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 6, cd = 10, em = 4 } }
+
+[variants."Primordial Jade Winged-Spear R1"]
+characters.hutao.weapon = { name = "primordialjadewingedspear", refinement = 1 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 6, cd = 10, em = 4 } }
+
+[variants."Ballad of the Fjords R1"]
+characters.hutao.weapon = { name = "balladofthefjords", refinement = 1 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 6, cd = 10, em = 4 } }
+
+[variants."Bloodsoaked Ruins R1"]
+characters.hutao.weapon = { name = "bloodsoakedruins", refinement = 1 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 6, cd = 10, em = 4 } }
+
+[variants."Dragon's Bane R5"]
+characters.hutao.weapon = { name = "dragonsbane", refinement = 5 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 8, cd = 10, "hp%" = 2 } }
+
+[variants."Staff of Homa R1"]
+characters.hutao.weapon = { name = "staffofhoma", refinement = 1 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 8, cd = 10, em = 2 } }
+
+[variants."Staff of the Scarlet Sands R1"]
+characters.hutao.weapon = { name = "staffofthescarletsands", refinement = 1 }
+characters.hutao.artifacts = { sets = { gildeddreams = 4 }, sands = "em", circlet = "cd", rolls = { cr = 10, cd = 8, em = 2 } }
+
+[variants."White Tassel R5"]
+characters.hutao.weapon = { name = "whitetassel", refinement = 5 }
+characters.hutao.artifacts = { sands = "em", circlet = "cr", rolls = { cr = 6, cd = 10, em = 4 } }
