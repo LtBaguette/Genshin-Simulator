@@ -2,6 +2,7 @@
 import unittest
 
 from gsim.errors import UnsupportedMechanic
+from gsim.gear import WEAPONS
 from tests.test_hutao_team import hits, play
 
 
@@ -33,6 +34,21 @@ class Zhongli(unittest.TestCase):
             return sim.by_name[name].stat("hp%")
         self.assertAlmostEqual(share("7.4 beta 3", "hutao") - share("7.4 beta 1", "hutao"), 0.25)
         self.assertAlmostEqual(share("7.4 beta 3", "fischl"), share("7.4 beta 1", "fischl"))
+
+
+class BalladOfTheFjords(unittest.TestCase):
+    def em(self, others, refinement=1):
+        """Hu Tao's EM from the weapon's effect, next to these characters."""
+        sim = play(["hutao N1"] + [f"{name} N1" for name in others], seconds=4)
+        hutao = sim.by_name["hutao"]
+        before = hutao.total("em")
+        WEAPONS["balladofthefjords"](sim, hutao, refinement)
+        return hutao.total("em") - before
+
+    def test_it_needs_three_elements_in_the_party(self):
+        self.assertAlmostEqual(self.em(["yelan", "zhongli"]), 120)
+        self.assertAlmostEqual(self.em(["yelan", "zhongli"], refinement=5), 240)
+        self.assertAlmostEqual(self.em(["yelan", "mona"]), 0)
 
 
 class Pingmo(unittest.TestCase):
