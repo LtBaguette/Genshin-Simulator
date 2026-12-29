@@ -346,13 +346,18 @@ def variants(path):
 
 
 def load_team(path, variant=None, custom=None):
-    from .rotation import Rotation
     table = load(path)
     every_variant = table.pop("variants", {})
     if variant is not None:
         if variant not in every_variant:
             raise TeamFileError(f"no variant {variant!r}. Available: {', '.join(every_variant)}")
         table = merge(table, every_variant[variant])
+    return read_team(table, path, custom)
+
+
+def read_team(table, path, custom=None):
+    """A team from the settings of a team file. The path is for its name and for messages."""
+    from .rotation import Rotation
     check_keys(table, {"name", "fight", "characters", "rotation", "buffs", "ignore_missing",
                        "version"}, str(path))
     warnings, version = [], table.get("version", "live")
