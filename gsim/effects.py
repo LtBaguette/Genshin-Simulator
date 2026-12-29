@@ -552,7 +552,7 @@ class Effect:
             sim.particles(source.number(table["particles"])[0],
                           table.get("particle_element", holder.element), holder.particle_delay)
         if table.get("shield"):
-            sim.shield(self.seconds)
+            sim.shield(self.seconds, None if table.get("by") == "anyone" else holder)
 
     def _give_buff(self, receivers, element):
         scaled, always = "of" in self.table, self.table.get("when", "always") == "always"

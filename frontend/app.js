@@ -1,8 +1,8 @@
 (() => {
 const {rows: DATA, setups: SETUPS, weapons: WEAPONS, sets: SETS} = RESULTS;
-const NAMES = {hutao: "Hu Tao", yelan: "Yelan", fischl: "Fischl", mona: "Mona", nicole: "Nicole", pingmo: "Pingmo", zhongli: "Zhongli", sucrose: "Sucrose", xingqiu: "Xingqiu"};
+const NAMES = {hutao: "Hu Tao", yelan: "Yelan", fischl: "Fischl", mona: "Mona", nicole: "Nicole", pingmo: "Pingmo", zhongli: "Zhongli", lanyan: "Lan Yan", sucrose: "Sucrose", xingqiu: "Xingqiu"};
 const VERSIONS = {v3: "7.4 beta v3", live: "Live", v1: "7.4 beta v1/v2"};
-const TEAMS = {zp: "Yelan, Zhongli, Pingmo", ypn: "Yelan, Pingmo, Nicole", hex: "Hexslop: Yelan, Fischl, Mona", ymn: "Hexslop: Yelan, Mona, Nicole", xzp: "Xingqiu, Zhongli, Pingmo", yxz: "Yelan, Xingqiu, Zhongli", yxs: "Yelan, Xingqiu, Sucrose"};
+const TEAMS = {zp: "Yelan, Zhongli, Pingmo", ypn: "Yelan, Pingmo, Nicole", ypl: "Yelan, Pingmo, Lan Yan", hex: "Hexslop: Yelan, Fischl, Mona", ymn: "Hexslop: Yelan, Mona, Nicole", xzp: "Xingqiu, Zhongli, Pingmo", yxz: "Yelan, Xingqiu, Zhongli", yxs: "Yelan, Xingqiu, Sucrose"};
 const CHARS = [["hu-tao", "Hu Tao"], ["xiao", "Xiao", 1]];
 
 const $ = id => document.getElementById(id), fmt = n => n.toLocaleString("en-US");
@@ -225,7 +225,8 @@ const views = {
       const s = SETUPS[id], mine = MAIN.filter(d => d.s === id && fits(d, "w")), list = [...new Set(mine.map(d => d.w))].map(w => highest(mine.filter(d => d.w === w))).sort((a, b) => b.dps - a.dps);
       const card = el("section", "card", el("h3", "", `C${s.c} Hu Tao, ${VERSIONS[s.v]}`), steps(s.steps), ...list.map(d => row(d, list[0], d.weapon, d.short)));
       const other = DATA.filter(d => d.s === id && d.note);
-      if (other.length) card.append(el("div", "sub", el("div", "muted", "Other support gear, with Hu Tao on " + other[0].weapon), ...other.map(d => row(d, null, d.note))));
+      if (other.length) card.append(el("div", "sub", el("div", "muted", "Other support gear, with Hu Tao on " + other[0].weapon), ...other.map(d => row(d, null, d.note, d.short))));
+      if (s.only) card.append(el("p", "muted note", s.only));
       card.append(matrix(id), builds(list, s.others)); p.append(card);
     }
   },

@@ -2,6 +2,7 @@
 from .durin import Durin
 from .furina import Furina
 from .hutao import HuTao
+from .lanyan import LanYan
 from .mona import Mona
 from .nicole import Nicole
 from .odette import Odette
@@ -13,4 +14,4 @@ from .yelan import Yelan
 from .zhongli import Zhongli
 
 KITS = {kit.name: kit for kit in (Varka, Durin, Prune, Nicole, Odette, HuTao, Yelan, Mona, Zhongli,
-                                  Pingmo, Furina, Xilonen)}
+                                  Pingmo, Furina, Xilonen, LanYan)}
