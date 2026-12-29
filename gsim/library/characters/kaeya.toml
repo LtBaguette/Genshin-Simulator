@@ -1,7 +1,7 @@
 # Kaeya
 first_attack_delay = 6
 constellations = 6
-notes = "Healing, his shield (C4) and the longer burst after a kill (C2) are not simulated."
+notes = "His shield (C4) and the longer burst after a kill (C2) are not simulated."
 normal = [
     { hits = [{ at = 14, talent = 1, hitlag = 0.03, heavy = true }], cancels = { N = 21, D = 14, swap = 14, E = 14, Q = 14, other = 30 } },
     { hits = [{ at = 9, talent = 2, hitlag = 0.03, heavy = true }], cancels = { N = 21, D = 9, swap = 9, E = 9, Q = 9, other = 25 } },
@@ -60,6 +60,11 @@ c = 6
 when = "Q"
 delay = "52f"
 energy = 15
+
+[[effects]]
+name = "Cold-Blooded Strike"
+when = "skill hit"
+heal = { percent = 15, of = "atk" }
 
 # Up to two extra particles if Frostgnaw hits a Frozen target
 [[effects]]
