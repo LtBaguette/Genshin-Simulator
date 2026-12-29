@@ -75,7 +75,8 @@ On a weapon, set or character it belongs to the wearer (`by = "self"`, `to = "se
 | `needs` | Happens only on every n-th trigger. `rest` is the cooldown after that |
 
 Triggers:
-- `"E"` `"Q"` `"N"` `"C"` `"D"`: using the Skill, Burst, Normal Attack, Charged Attack or Dash
+- `"E"` `"Q"` `"N"` `"C"` `"D"` `"J"` `"P"`: using the Skill, Burst, Normal Attack, Charged Attack, Dash, jump
+  or Plunging Attack
 - `"attacking"`: keeps triggering while Normal Attacks go on, like Xingqiu's rain swords
 - `"hit"`, `"normal hit"`, `"charge hit"`, `"plunge hit"`, `"skill hit"`, `"burst hit"`, `"elemental hit"`,
   `"stellar hit"`: dealing damage
@@ -108,7 +109,7 @@ in the same list. Put `not ` in front of any of them for the opposite.
 | `infuse` | Turns Normal and Charged Attacks into this element |
 | `shield = true` | Counts as shielded for `seconds`. Its strength is not simulated |
 | `reduce_cooldown`, `reset_skill` | Takes seconds off the Skill cooldown, or ends it |
-| `status` | Does nothing itself. Gives other effects a name to use in `while` |
+| `status` | Does nothing itself. Gives other effects a name to use in `while`. `"high-jump"` makes jumps high enough for every plunge |
 | `hits` | Deals damage. See below |
 | `delay`, `every`, `times` | Starts later, and repeats |
 
@@ -237,6 +238,14 @@ normal = [
 hits = [{ at = 20, percent = 160 }]
 cancels = { other = 50 }
 
+# Only for characters who plunge. The two jumps say on which frame of a jump each plunge works.
+[plunge]
+normal_jump = { low = 20 }       # only tall characters can do this
+high_jump = { low = 5, high = 9 }        # with the status "high-jump"
+low = { hits = [{ at = 44, percent = 220 }], cancels = { swap = 60, other = 75 } }
+high = { hits = [{ at = 45, percent = 275 }], cancels = { swap = 60, other = 75 } }
+collision = { at = 38, percent = 110 }   # only with plunge_collision = true in [fight]
+
 [skill]
 cooldown = 12
 hits = [{ name = "Ice Slash", at = 18, percent = 280, gauge = 1, particles = 3 }]
@@ -266,7 +275,7 @@ stats = { "cryo%" = 15 }
 ```
 
 For a character from the game, use `talent = 1` in place of `percent = 280`, so talent levels work.
-More settings:
+In `cancels`, `J` is the frame at which a jump works. Without it, the one for `D` counts. More settings:
 
 | Setting | Meaning |
 |---|---|

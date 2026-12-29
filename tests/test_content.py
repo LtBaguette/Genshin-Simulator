@@ -202,6 +202,12 @@ constellation = 1
 weapon = { name = "favoniussword" }
 """)
         self.assertGreater(sim.damage["newbie", "Snowfall"], 0)
+        for top, plunge in (("", "PL"), ('[[buffs]]\nstatus = "high-jump"', "PH")):
+            sim = self.sim(rotation=f'["newbie J {plunge} N1"]', top=top, extra="""
+[characters.newbie]
+weapon = { name = "favoniussword" }
+""")
+            self.assertGreater(sim.damage["newbie", {"PL": "Low", "PH": "High"}[plunge] + " Plunge"], 0)
 
 
 class EverythingWeShip(Folder):

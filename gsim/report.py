@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from .engine import Sim
 
 ACTION_NAMES = {"C!": "empowered charged", "N": "attack", "C": "charged", "E": "skill", "Q": "burst",
-                "swap": "swap"}
+                "J": "jump", "PL": "low plunge", "PH": "high plunge", "swap": "swap"}
 
 
 @dataclass
