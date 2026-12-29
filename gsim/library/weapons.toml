@@ -77,6 +77,11 @@ effects = [
 # --- ATK, CRIT and DMG buffs ---------------------------------------------------------------
 [festeringdesire]
 effects = [{ name = "Undying Admiration", only = "skill", stats = { "dmg%" = "{0}", cr = "{1}" } }]
+[fleuvecendreferryman]
+effects = [
+    { name = "Ironbone", only = "skill", stats = { cr = "{0}" } },
+    { name = "Ironbone (Energy Recharge)", when = "E", seconds = 5, stats = { er = "{1}" } },
+]
 [rust]
 effects = [
     { name = "Rapid Firing", only = "normal", stats = { "dmg%" = "{0}" } },

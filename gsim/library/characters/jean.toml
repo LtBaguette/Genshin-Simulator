@@ -1,0 +1,38 @@
+# Jean
+constellations = 1
+notes = "Holding E is not included, and C1 only strengthens that. Anemo from her field doesn't react with elements on the team."
+normal = [
+    { hits = [{ at = 13, talent = 1, hitlag = 0.03, heavy = true }], cancels = { N = 22, D = 13, swap = 13, E = 13, Q = 13, other = 25 } },
+    { hits = [{ at = 6, talent = 2, hitlag = 0.03, heavy = true }], cancels = { N = 14, D = 6, swap = 6, E = 6, Q = 6, other = 20 } },
+    { hits = [{ at = 17, talent = 3, hitlag = 0.06, heavy = true }], cancels = { N = 28, D = 17, swap = 17, E = 17, Q = 17, other = 31 } },
+    { hits = [{ at = 37, talent = 4, hitlag = 0.06, heavy = true }], cancels = { N = 44, D = 37, swap = 37, E = 37, Q = 37, other = 49 } },
+    { hits = [{ at = 25, talent = 5, hitlag = 0.1, heavy = true }], cancels = { D = 25, swap = 25, E = 25, Q = 25, other = 68 } },
+]
+
+[charge]
+hits = [{ at = 36, talent = 6, icd = "normal" }]
+cancels = { Q = 56, D = 36, swap = 39, other = 57 }
+
+[skill]
+cooldown = 6
+cooldown_from = 19
+hits = [{ name = "Gale Blade", at = 21, snapshot = 0, talent = 1, gauge = 2, particles = 2.67 }]
+cancels = { D = 28, swap = 45, other = 46 }
+
+# The field hits an enemy that is inside when it appears and again when it ends.
+[burst]
+cooldown = 20
+cooldown_from = 38
+drain = 41
+hits = [
+    { name = "Dandelion Field (edge)", at = 40, snapshot = 0, talent = 2, gauge = 2 },
+    { name = "Dandelion Breeze", at = 55, snapshot = 0, talent = 1, gauge = 2 },
+    { name = "Dandelion Field (edge)", at = 640, snapshot = 0, talent = 2, gauge = 2 },
+]
+cancels = { N = 88, E = 89, swap = 88, other = 90 }
+
+[[effects]]
+name = "Let the Wind Lead"
+when = "Q"
+delay = "42f"
+energy = 16
