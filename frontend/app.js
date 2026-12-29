@@ -143,7 +143,7 @@ const views = {
   numbers(p) {
     const find = el("input"); find.type = "search"; find.placeholder = "Find a team, weapon or set"; find.setAttribute("aria-label", find.placeholder); find.value = views.query || "";
     const COLS = [["Team", d => TEAMS[d.t], 1], ["C", d => "C" + d.c, 1], ["Version", d => VERSIONS[d.v].replace("7.4 ", ""), 1], ["Weapon", d => d.name, 1], ["Set", d => d.short, 1], ["Team DPS", d => d.dps], ...Object.keys(NAMES).map(c => [NAMES[c], d => d.chars[c] || 0])];
-    const table = el("table"), count = el("p", "muted note"), sort = views.sort ||= [5, -1];
+    const table = el("table", "results"), count = el("p", "muted note"), sort = views.sort ||= [5, -1];
     const rows = () => DATA.filter(d => fits(d) && find.value.toLowerCase().split(/\s+/).every(w => COLS.slice(0, 5).map(c => c[1](d)).join(" ").toLowerCase().includes(w)))
       .sort((x, y) => { const f = COLS[sort[0]][1], a = f(x), b = f(y); return sort[1] * (typeof a === "string" ? a.localeCompare(b) : a - b) || y.dps - x.dps; });
     const draw = () => {
