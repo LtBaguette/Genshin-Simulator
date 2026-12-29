@@ -35,6 +35,8 @@ class Yelan(Character):
     def _on_action(self, character, kind):
         if kind == "N" and character is self:          # her own attacks call it a little later
             self.sim.after(6, self._attack_along)
+        elif kind == "N" and character.combo == 0 and character.first_throw_delay:
+            self.sim.after(character.first_throw_delay, self._attack_along)
         elif kind == "N":
             self._attack_along()
 

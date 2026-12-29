@@ -163,6 +163,7 @@ class Character:
     accord_sides = ()                # "yang", "yin" or both, for characters the 7.4 beta changes
     particle_delay = 100             # frames until dropped particles arrive
     first_attack_delay = 0           # frames until the first Normal Attack of a string calls sword waves
+    first_throw_delay = 0            # the same for Yelan's Exquisite Throw, if it is measured
     known_statuses = ()              # statuses that TOML effects may name in "while"
     # The frames of a jump at which plunges work, such as {"PL": 5, "PH": 9}. Only tall characters can
     # plunge from a normal jump. A high jump needs the status "high-jump", which others have to give.
