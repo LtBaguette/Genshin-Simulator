@@ -168,6 +168,7 @@ Compared with [gcsim](https://gcsim.app) v2.52.1, total DPS of each team:
 | Xiangling, Bennett, Xingqiu, Sucrose | less than 1% |
 | Hu Tao, Yelan, Fischl, Mona, and all its variants | about 1% or less |
 | Hu Tao, Yelan, Xingqiu with Zhongli or with Sucrose | less than 1% |
+| Hu Tao, Yelan, Mona, Nicole | about 1% or less, +4% with Staff of the Scarlet Sands |
 | Varka, Prune, Odette, Kaeya (Stellar Swirl) | +5% |
 | Odette, Fischl, Kaeya, Sucrose (Stellar-Conduct) | −5% |
 
