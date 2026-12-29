@@ -2,7 +2,7 @@
 const {rows: DATA, setups: SETUPS, weapons: WEAPONS, sets: SETS} = RESULTS;
 const NAMES = {hutao: "Hu Tao", yelan: "Yelan", fischl: "Fischl", mona: "Mona", nicole: "Nicole", pingmo: "Pingmo", zhongli: "Zhongli", sucrose: "Sucrose", xingqiu: "Xingqiu"};
 const VERSIONS = {v3: "7.4 beta v3", live: "Live", v1: "7.4 beta v1/v2"};
-const TEAMS = {zp: "Yelan, Zhongli, Pingmo", ypn: "Yelan, Pingmo, Nicole", hex: "Hexslop: Yelan, Fischl, Mona", xzp: "Xingqiu, Zhongli, Pingmo", yxz: "Yelan, Xingqiu, Zhongli", yxs: "Yelan, Xingqiu, Sucrose"};
+const TEAMS = {zp: "Yelan, Zhongli, Pingmo", ypn: "Yelan, Pingmo, Nicole", hex: "Hexslop: Yelan, Fischl, Mona", ymn: "Yelan, Mona, Nicole", xzp: "Xingqiu, Zhongli, Pingmo", yxz: "Yelan, Xingqiu, Zhongli", yxs: "Yelan, Xingqiu, Sucrose"};
 const CHARS = [["hu-tao", "Hu Tao"], ["varka", "Varka", 1], ["xiao", "Xiao", 1]];
 
 const $ = id => document.getElementById(id), fmt = n => n.toLocaleString("en-US");
